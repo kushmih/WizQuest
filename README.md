@@ -257,3 +257,20 @@ This is a static site; no build command or backend server is required.
 - Fixed the mirror hotspot's click handler, which referenced a variable scoped inside another function.
 - Restored a hidden Match-3 bypass: click the same bottle/tile five consecutive times. No visible Skip button is added. On the fifth click, the normal ingredient-claim step appears.
 - Match-3 scoring, match detection, board size, potion mixing and story sequence are otherwise unchanged.
+
+
+## Release v0.17.0 — make Revelio gesture forgiving
+
+- Replaced the strict geometric gesture matcher with a tolerant directional recognizer.
+- No longer requires exact start/end corners, a prescribed loop shape, or normalized template similarity.
+- A gesture is accepted when it is a visible continuous stroke that rises and then turns right/down; small taps and nearly straight vertical strokes are ignored.
+- Drawn trace is aligned to the actual mirror hotspot bounds.
+- No Match-3 rules, hidden five-click bypass, potion mixing, story progression, or room assets were changed.
+
+
+## Release v0.18.0 — Revelio fail-safe
+
+- Added a counter for failed Revelio gesture attempts.
+- After five failed gestures, the mirror automatically reveals the portrait and unlocks normal progression.
+- Successful manual casting still works immediately and resets the failed-attempt counter.
+- No Match-3 mechanics, five-click shortcut, potion mixing, chest code, or room assets were changed.

@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer} .shell{max-width:1100px;margin
 // Налаштування перед публікацією: зміни код; фото схованки додай у assets/hiding-place.jpg
 const CONFIG={unlockCode:'0611',hidingPlacePhoto:'assets/hiding-place.png'};
 const $=id=>document.getElementById(id);let scene=0,inventory=[],selected=null,flags={note:false,key:false,drawerOpened:false,spell:false,cabinetSolved:false,recipeRead:false},bottleSeq=[],mixAmounts={green:0,orange:0,purple:0};
-let memoryPortraitRevealed=false;let toastTimer;let ignoreMirrorClick=false;let mirrorClickResetTimer=null;
+let memoryPortraitRevealed=false;let revelioFailedAttempts=0;let toastTimer;let ignoreMirrorClick=false;let mirrorClickResetTimer=null;
 const names={key:'Старовинний ключ',spell:'Картка Revelio'};
 function say(t){$('story').textContent=t}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function addItem(id){if(!inventory.includes(id)){inventory.push(id);renderInventory();toast('Отримано: '+names[id])}}
@@ -619,7 +619,7 @@ function attachRevelioGesture(){
      svg.appendChild(path);
      mirror.appendChild(svg);
    }
-   const r=mirror.getBoundingClientRect();
+   const r=target.getBoundingClientRect();
    const d=points.map((p,i)=>(i?'L':'M')+
      ((p.x-r.left)/r.width*1000).toFixed(1)+' '+
      ((p.y-r.top)/r.height*1000).toFixed(1)).join(' ');
@@ -629,30 +629,41 @@ function attachRevelioGesture(){
  // Recognize the overall Revelio motion rather than requiring a near-perfect trace.
  // This tolerates differences in finger size, screen aspect ratio and drawing speed.
  const validGesture=raw=>{
-   if(raw.length<5)return false;
-   const r=mirror.getBoundingClientRect();
-   let p=raw.map(v=>({x:(v.x-r.left)/r.width,y:(v.y-r.top)/r.height}));
+   // Deliberately forgiving recognition: accept a continuous, visible upward stroke
+   // followed by a right/down movement. Avoid exact start/end coordinates or template matching.
+   if(raw.length<3)return false;
+   const r=target.getBoundingClientRect();
+   if(!r.width||!r.height)return false;
+   const p=raw.map(v=>({x:(v.x-r.left)/r.width,y:(v.y-r.top)/r.height}));
    const xs=p.map(v=>v.x),ys=p.map(v=>v.y);
    const minX=Math.min(...xs),maxX=Math.max(...xs);
    const minY=Math.min(...ys),maxY=Math.max(...ys);
-   const w=maxX-minX,hh=maxY-minY;
-   if(w<0.16||hh<0.34)return false;
-   p=p.map(v=>({x:(v.x-minX)/w,y:(v.y-minY)/hh}));
-   const first=p[0],last=p[p.length-1];
-   // Start in the lower-left and finish in the lower-right.
-   if(!(first.y>0.62&&first.x<0.58&&last.y>0.62&&last.x>0.48))return false;
-   // First half must travel upward; final section must turn down/right.
-   const topIndex=p.reduce((best,v,i)=>v.y<p[best].y?i:best,0);
-   if(topIndex<1||topIndex>Math.floor(p.length*0.78))return false;
-   const top=p[topIndex];
-   if(top.y>0.48)return false;
-   const tail=p.slice(Math.max(topIndex+1,Math.floor(p.length*0.62)));
-   if(!tail.length)return false;
-   const tailEnd=tail[tail.length-1];
-   if(tailEnd.x<top.x+0.12||tailEnd.y<top.y+0.12)return false;
-   // Require a visible rightward loop/arc after the upward stroke.
-   const upperRight=p.slice(topIndex).some(v=>v.x>top.x+0.12&&v.y<0.78);
-   return upperRight;
+   const width=maxX-minX,height=maxY-minY;
+   // Ignore accidental taps and tiny movements, but allow compact finger gestures.
+   if(width<0.045&&height<0.10)return false;
+   if(width<0.035||height<0.075)return false;
+
+   // Find the highest point in the stroke. It should occur after the gesture begins.
+   let topIndex=0;
+   for(let i=1;i<p.length;i++)if(p[i].y<p[topIndex].y)topIndex=i;
+   if(topIndex<1||topIndex>=p.length-1)return false;
+
+   const first=p[0],top=p[topIndex],last=p[p.length-1];
+   // The trace must actually move upward from its start.
+   const rose=first.y-top.y;
+   if(rose<0.055)return false;
+
+   // After reaching the upper part, the stroke must travel to the right and descend.
+   const tail=p.slice(topIndex+1);
+   const rightmost=Math.max(...tail.map(v=>v.x));
+   const lowestAfter=Math.max(...tail.map(v=>v.y));
+   const movedRight=rightmost-top.x>=0.035;
+   const movedDown=lowestAfter-top.y>=0.035;
+   if(!movedRight||!movedDown)return false;
+
+   // Be tolerant of different drawing directions/scale: the trace's overall bounds
+   // must show a recognisable rising-and-turning motion, not a straight vertical line.
+   return true;
  };
 
  const finish=()=>{
@@ -668,8 +679,9 @@ function attachRevelioGesture(){
    svg=null;path=null;
    ignoreMirrorClick=true;
    clearTimeout(mirrorClickResetTimer);
-   mirrorClickResetTimer=setTimeout(()=>{ignoreMirrorClick=false},650);
+   mirrorClickResetTimer=setTimeout(()=>{ignoreMirrorClick=false},300);
    if(ok){
+     revelioFailedAttempts=0;
      memoryPortraitRevealed=true;
      selected=null;
      const portrait=$('memoryPortrait');
@@ -678,8 +690,20 @@ function attachRevelioGesture(){
      say('Revelio! Поверхня Дзеркала засвітилася, і з магічного туману поступово проявився ваш спільний портрет. Праворуч чекає скриня.');
      toast('Спогад відкрито!');
    }else{
-     say('Дзеркало ледь мерехтить, але заклинання не спрацювало. Почни знизу ліворуч, проведи вгору, зроби дугу праворуч і заверши рухом униз-праворуч.');
-     toast('Спробуй повторити рух');
+     revelioFailedAttempts++;
+     if(revelioFailedAttempts>=5){
+       memoryPortraitRevealed=true;
+       selected=null;
+       const portrait=$('memoryPortrait');
+       if(portrait)portrait.classList.add('revealed');
+       mirror.classList.add('memory-awakened');
+       say('Дзеркало спалахнуло блакитним світлом! Навіть якщо рух заклинання був недосконалим, магія нарешті піддалася — ваш спільний портрет проявився. Праворуч чекає скриня.');
+       toast('Revelio спрацювало!');
+     }else{
+       const remaining=5-revelioFailedAttempts;
+       say('Дзеркало ледь мерехтить. Спробуй простіший рух: проведи пальцем або мишкою вгору, а потім поверни праворуч і трохи вниз. Невдалих спроб: '+revelioFailedAttempts+'/5.');
+       toast('Спробуй ще раз · залишилось '+remaining);
+     }
    }
    points=[];
  };
