@@ -327,3 +327,9 @@ This is a static site; no build command or backend server is required.
 - Shifted the portrait further right and down (14% horizontal, 18% vertical transform).
 - Expanded the feathered oval alpha transition for a softer, more gradual blend into the mirror.
 - Kept the portrait reveal animation and all puzzle/game logic unchanged.
+
+
+## Code-entry response update v0.20.6
+
+- Added a special response for codes 1305 and 1405: “Не все так просто, код - не дата весілля =)) підказка не в грі”.
+- Correct chest code 0611 and final reveal behavior remain unchanged.
