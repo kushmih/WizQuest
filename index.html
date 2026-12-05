@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171522"><meta name="description" content="Маленька магічна пригода">
+<title>Пошук прихованого скарбу</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Marck+Script&display=swap');
+:root{--ink:#eee3c8;--muted:#b8aa8c;--gold:#d6b36b;--gold2:#927344;--night:#171522;--panel:#252333;--panel2:#302b3b;--line:#786447;--good:#a8c49a;--bad:#d58d82}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#393044 0,#171522 60%);color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer} .shell{max-width:1100px;margin:auto;padding:18px 18px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font-size:clamp(20px,4vw,30px);letter-spacing:.04em;color:#f0d9a2}.chapter{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:right}
+.game-frame{border:1px solid #8b704b;border-radius:15px;padding:9px;background:linear-gradient(135deg,#4b3c38,#171522 38%,#403342);box-shadow:0 18px 55px #0008}.scene{position:relative;min-height:510px;height:min(67vh,680px);overflow:hidden;border-radius:9px;border:1px solid #a68b5b;background:#241e2b}
+.scene-art{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#29233a 0%,#403047 58%,#211b29 100%)}.scene-art.image-scene{background-image:url('assets/professor-study.png');background-size:100% 100%;background-position:center;background-repeat:no-repeat}.scene-art.image-scene:before{display:none}.scene.photo-scene .hotspot{border:0;background:transparent;box-shadow:none}.scene.photo-scene .hotspot:hover,.scene.photo-scene .hotspot:focus{background:transparent;box-shadow:none}
+.scene-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 15%,#d6a65b22,transparent 48%),linear-gradient(0deg,#09080d88,transparent 35%)}
+.window{position:absolute;left:7%;top:7%;width:22%;height:38%;border:9px solid #49352e;background:linear-gradient(180deg,#192c48,#5b4d65 65%,#d39b69);box-shadow:inset 0 0 0 3px #b38b5b,0 0 25px #e4b56b33}.window:before,.window:after{content:"";position:absolute;background:#4a362f}.window:before{width:7px;height:100%;left:50%}.window:after{height:7px;width:100%;top:50%}
+.shelf{position:absolute;right:6%;top:12%;width:27%;height:44%;border:8px solid #4a3028;background:repeating-linear-gradient(to bottom,transparent 0 31%,#694630 32% 35%,transparent 36% 64%,#694630 65% 68%,transparent 69%);box-shadow:inset 0 0 0 2px #9c7547}.books{position:absolute;right:8%;top:17%;width:22%;height:34%;background:repeating-linear-gradient(90deg,#8c493e 0 12px,#d0a45e 12px 17px,#354f4c 17px 31px,#b28a52 31px 36px,#55425e 36px 51px);opacity:.9;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.fire{position:absolute;left:35%;bottom:10%;width:29%;height:38%;border:12px solid #47302a;border-bottom-width:18px;background:radial-gradient(ellipse at 50% 90%,#ffe28b 0 8%,#f58b37 18%,#9b3d32 37%,#171522 68%);box-shadow:0 0 28px #ed8b3c55}.fire:after{content:"";position:absolute;bottom:-18px;left:-15%;width:130%;height:16px;background:#76513a}
+.rug{position:absolute;bottom:-13%;left:22%;width:57%;height:35%;border-radius:50%;background:repeating-radial-gradient(ellipse,#75483f 0 4px,#b18b56 5px 7px,#543b43 8px 13px);opacity:.7}
+.desk{position:absolute;left:7%;bottom:12%;width:25%;height:17%;background:linear-gradient(#9a6740 0 18%,#583b30 19% 100%);border:4px solid #392720;box-shadow:0 14px 0 -5px #211915}.desk:before,.desk:after{content:"";position:absolute;bottom:-47px;width:13px;height:48px;background:#392720}.desk:before{left:12%}.desk:after{right:12%}
+.portrait{position:absolute;left:42%;top:12%;width:15%;height:24%;border:8px ridge #b08b50;background:linear-gradient(145deg,#58495a,#b08a66 50%,#302a3d);border-radius:3px;box-shadow:0 0 15px #0008}.portrait:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;font-size:45px;color:#e6c58a}
+.floor{position:absolute;bottom:0;height:20%;width:100%;background:repeating-linear-gradient(90deg,#382a2b 0 70px,#4b3734 71px 73px);border-top:8px solid #614333}
+/* Interactive object hit areas: invisible until cutout PNGs are supplied. */
+.hotspot{position:absolute;z-index:4;border:0;background:transparent;border-radius:0;padding:0;color:transparent;cursor:pointer;transition:filter .18s;box-shadow:none;min-width:32px;min-height:32px}
+.hotspot:hover,.hotspot:focus{background:transparent;outline:none;filter:drop-shadow(0 0 5px #f5d78a) drop-shadow(0 0 11px #e7bd65)}
+.hotspot img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;filter:drop-shadow(0 0 0 transparent)}
+.hotspot.has-cutout{padding:0;overflow:visible}
+.hotspot .hotspot-label{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:#171522e8;color:#f5e7c8;border:1px solid #b18b53;border-radius:5px;padding:4px 8px;font-size:13px;opacity:0;pointer-events:none}
+.hotspot:hover .hotspot-label,.hotspot:focus-visible .hotspot-label{opacity:1}
+
+ .hud{display:flex;flex-direction:column;gap:12px;padding:14px 12px 10px;background:#e8d8b4;border:1px solid #b69a68;border-radius:0 0 8px 8px;color:#211a16;box-shadow:inset 0 0 24px #9a754322}
+.story{font-size:20px;line-height:1.3;color:#211a16;min-height:48px;text-align:center;display:flex;align-items:center;justify-content:center;max-width:850px;margin:0 auto;width:100%}
+.hud-main{display:flex;flex-direction:column;align-items:center;gap:10px}
+.inventory{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#inventoryItems{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.inv-label{display:none}
+.item{width:62px;height:62px;border:1px solid #8f744c;background:#f1e5c9;border-radius:3px;padding:5px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #fff7,0 2px 5px #46321c33}
+.item img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0004)}
+.item.active{outline:3px solid #9a702d;outline-offset:2px;background:#fff1ce}
+.controls{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:2px}
+.icon-control{width:38px;height:38px;border:1px solid #9c8154;border-radius:50%;background:#f3e7c9;color:#211a16;display:grid;place-items:center;font-size:22px;line-height:1;box-shadow:0 2px 5px #46321c22}
+.icon-control:hover{background:#fff4d8;transform:translateY(-1px)}
+.icon-control svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.control{border:1px solid #816944;background:#302b36;padding:8px 13px;border-radius:8px;color:#ead9b6}.control:hover{background:#574431}.control:disabled{opacity:.35;cursor:not-allowed}
+.overlay{position:fixed;inset:0;background:#08070bd9;display:none;place-items:center;padding:18px;z-index:20}.overlay.show{display:grid}.modal{width:min(560px,100%);border:1px solid #b18b53;border-radius:14px;background:linear-gradient(145deg,#373041,#1d1a27);padding:24px;box-shadow:0 20px 80px #000b;position:relative}.modal h2{margin:0 0 8px;color:#f0d39a;font-size:30px;font-weight:600}.modal p{font-size:19px;line-height:1.35;margin:8px 0 16px}.close{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:25px;color:#cdbb98}.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.riddle-note{padding:12px 15px;background:#e8d8b4;color:#3a2b25;border-radius:5px;font-size:20px;line-height:1.3;box-shadow:0 5px 16px #0005}.bottles{display:flex;justify-content:center;gap:13px;margin:20px 0}.bottle{width:90px;height:145px;border:1px solid #c6a66c;border-radius:18px 18px 25px 25px;background:linear-gradient(90deg,#ffffff22,transparent 25% 70%,#fff2),linear-gradient(0deg,#4b8b87 0 55%,#263c43 56%);position:relative;display:grid;place-items:center;font-size:29px;box-shadow:inset 0 0 12px #fff2,0 8px 14px #0005}.bottle:nth-child(2){background:linear-gradient(90deg,#ffffff22,transparent 25% 70%,#fff2),linear-gradient(0deg,#a64c4c 0 55%,#432c39 56%)}.bottle:nth-child(3){background:linear-gradient(90deg,#ffffff22,transparent 25% 70%,#fff2),linear-gradient(0deg,#c59b4d 0 55%,#51402e 56%)}.bottle:before{content:"";position:absolute;top:-15px;width:30px;height:20px;border:3px solid #b99860;background:#49372e;border-radius:4px 4px 0 0}.bottle span{margin-top:40px;text-shadow:0 2px 4px #000}.sequence{display:flex;gap:8px;justify-content:center;min-height:40px}.slot{width:40px;height:40px;border:1px dashed #a78a5b;border-radius:7px;display:grid;place-items:center;font-size:22px}.photo-frame{margin:16px auto;width:min(360px,100%);aspect-ratio:4/3;border:12px ridge #b18b53;background:radial-gradient(circle at 50% 40%,#fff4cf,#b99b68 55%,#44334b);display:grid;place-items:center;overflow:hidden;color:#392a2a;text-align:center;padding:12px}.photo-frame img{width:100%;height:100%;object-fit:cover}.photo-placeholder{font-size:17px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(100px);background:#e7d8b7;color:#30251f;padding:10px 16px;border-radius:8px;z-index:30;transition:.25s;box-shadow:0 5px 20px #0008;font-size:17px}.toast.show{transform:translateX(-50%) translateY(0)}
+
+.scene-art.potions-scene{background-image:url('assets/potions-classroom.png');background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+.scene-art.potions-scene:before{display:none}
+.match3-modal{width:min(620px,100%);padding:18px 20px 20px;background:linear-gradient(145deg,#3b302d,#211c25);text-align:center}
+.match3-modal h2{margin-bottom:3px}
+.match3-intro{font-size:17px!important;margin:4px 0 10px!important;color:#f0e4cc}
+.match3-stats{display:flex;justify-content:center;align-items:center;gap:18px;margin:8px auto 12px;color:#f4dfb6;font-size:18px}
+.match3-stats strong{font-size:24px;color:#f4ca79}
+.match3-board{width:min( min(76vw, 480px), 100%);aspect-ratio:1;margin:0 auto 12px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:7px;background:#17151d;border:2px solid #a17b4a;border-radius:10px;box-shadow:inset 0 0 0 2px #5a4234,0 8px 24px #0007;touch-action:none}
+.match3-tile{position:relative;min-width:0;min-height:0;aspect-ratio:1;border:1px solid #8b7659;border-radius:6px;background:linear-gradient(145deg,#645044,#342a2a);display:grid;place-items:center;padding:2px;touch-action:none;user-select:none}
+.match3-tile.selected{outline:3px solid #f4d27d;outline-offset:-2px;background:#78603e}
+.match3-tile:disabled{cursor:default;opacity:.55}
+.mini-potion{position:relative;display:block;width:58%;height:65%;margin-top:13%;border:1px solid #e6d4ae88;border-radius:28% 28% 38% 38%;box-shadow:inset 3px 0 3px #fff6,inset -3px 0 4px #0005,0 2px 4px #0008}
+.mini-potion:before{content:"";position:absolute;width:38%;height:23%;left:31%;top:-20%;border:1px solid #d9c59c;background:linear-gradient(90deg,#5a402e,#d2b17b,#5a402e);border-radius:3px 3px 0 0}
+.mini-potion:after{content:"";position:absolute;left:12%;right:12%;top:13%;height:13%;border-radius:50%;background:#ffffff55}
+.potion-green{background:linear-gradient(90deg,#176b43,#58d58a 45%,#0b5935)}
+.potion-orange{background:linear-gradient(90deg,#a94b17,#ffb34d 45%,#9a3d12)}
+.potion-purple{background:linear-gradient(90deg,#542080,#bd71e8 45%,#4b176e)}
+.potion-blue{background:linear-gradient(90deg,#174d86,#67c6ed 45%,#153b75)}
+.match3-help{font-size:15px;color:#d9c7a5;margin:0 auto 10px;max-width:460px}
+.match3-success{padding:12px;background:#e8d8b4;color:#30241c;border:1px solid #b69a68;border-radius:7px;margin:10px auto;max-width:460px;font-size:18px}
+.mix-recipe{display:grid;gap:10px;margin:16px 0}
+.mix-row{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;text-align:left;padding:8px 10px;background:#e8d8b4;color:#30241c;border:1px solid #b69a68;border-radius:7px}
+.mix-row .mini-potion{width:30px;height:36px;margin:8px auto 0}
+.mix-row strong{font-size:18px}
+.mix-controls{display:flex;align-items:center;gap:9px}
+.mix-controls button{width:30px;height:30px;border:1px solid #927344;background:#f7ebcf;color:#30241c;border-radius:50%;font-size:20px;line-height:1}
+.mix-controls output{min-width:18px;text-align:center;font-weight:700;font-size:19px}
+
+
+.match3-board{grid-template-columns:repeat(9,minmax(0,1fr))}
+.match3-tile{min-width:0;min-height:0;overflow:hidden;aspect-ratio:1;padding:1px}
+.match3-tile img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(0 1px 2px #0008)}
+.match3-tile.selected img{transform:scale(1.04)}
+.match3-tile.puffing img{animation:potionPuff .34s ease-out forwards}
+.match3-tile.falling img{animation:potionFall .24s cubic-bezier(.2,.75,.3,1) both}
+@media(max-width:650px){.match3-board{width:min(92vw,460px);gap:2px;padding:4px}.match3-tile{padding:0}}
+
+.match3-tile{overflow:visible}
+.match3-tile img{width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0008)}
+.match3-tile.puffing{z-index:3;animation:potionPuff .34s ease-out forwards}
+.match3-tile.puffing:after{content:"";position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(circle,#fff8 0 10%,#d9d0bd99 18%,#b8b4c155 36%,transparent 68%);animation:puffCloud .34s ease-out forwards;pointer-events:none}
+@keyframes potionPuff{0%{transform:scale(1);opacity:1;filter:brightness(1)}35%{transform:scale(1.22) rotate(9deg);opacity:.95;filter:brightness(1.8)}100%{transform:scale(.12) rotate(-18deg);opacity:0;filter:brightness(2)}}
+@keyframes puffCloud{0%{transform:scale(.15);opacity:0}35%{transform:scale(.8);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.match3-tile.falling{animation:potionFall .24s cubic-bezier(.2,.75,.3,1) both}
+@keyframes potionFall{from{transform:translateY(-34px) scale(.85);opacity:.3}to{transform:translateY(0) scale(1);opacity:1}}
+.mix-table{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,4vw,28px);padding:18px 10px 12px;margin:14px 0;background:linear-gradient(180deg,#8b6244,#563b30);border:5px solid #3c2924;border-radius:12px;box-shadow:inset 0 4px 8px #e6bd7544,0 8px 18px #0005}
+.mix-bottle{position:relative;width:clamp(66px,17vw,104px);height:clamp(125px,29vw,174px);border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .16s,filter .16s}
+.mix-bottle{pointer-events:auto;z-index:2;touch-action:manipulation}.mix-bottle img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #0008);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.mix-bottle:hover{transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 0 7px #f6d58a)}
+.mix-bottle:active{transform:translateY(1px) scale(.96)}
+.mix-bottle:disabled{opacity:.5;filter:grayscale(.7);cursor:default}
+.mix-count{position:absolute;right:-5px;top:0;min-width:30px;height:30px;padding:0 5px;border-radius:50%;display:grid;place-items:center;background:#f1dfb8;border:2px solid #9c7547;color:#2b211b;font:700 16px Georgia,serif;box-shadow:0 2px 5px #0006}
+.mix-progress{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mix-progress span{display:flex;align-items:center;gap:7px;padding:5px 10px;background:#e8d8b4;border:1px solid #b69a68;border-radius:5px;color:#30241c;font-size:17px}
+.mix-progress img{height:30px;width:20px;object-fit:contain;vertical-align:middle}.mix-instruction{padding:12px 14px;background:#e8d8b4;color:#30241c;border:1px solid #b69a68;border-radius:6px;text-align:center;font-size:18px;line-height:1.3}
+.mix-actions{display:flex;justify-content:center;gap:10px;margin-top:12px}
+
+@media(max-width:650px){
+ .match3-modal{padding:13px 10px 15px}
+ .match3-board{width:min(88vw,440px);gap:3px;padding:5px}
+ .match3-stats{font-size:16px;gap:12px}
+ .match3-stats strong{font-size:21px}
+ .match3-help{font-size:14px}
+ .mix-row{grid-template-columns:42px 1fr auto;gap:6px;padding:7px}
+}
+
+@media(max-width:650px){.shell{padding:12px 10px 20px}.scene{height:58vh;min-height:420px}.window{left:5%;width:26%;height:32%}.shelf{right:4%;width:31%;height:38%}.portrait{left:40%;width:19%;height:20%}.fire{left:34%;width:33%;height:31%}.desk{left:5%;width:29%;bottom:12%}.hotspot{font-size:13px;padding:6px 7px}.hud{display:flex;flex-direction:column}.inventory{justify-content:center}.story{font-size:18px}.item{width:56px;height:56px}.bottle{width:75px;height:125px}.brand{font-size:21px}}
+</style></head>
+<body>
+<div class="shell">
+ <main class="game-frame"><section class="scene" id="scene" aria-label="Ігрова сцена"><div class="scene-art" id="art"></div><div id="hotspots"></div></section>
+ <section class="hud"><div class="hud-main"><div class="story" id="story" aria-live="polite">Ти опинилася в кабінеті професора. Оглянь кімнату: тут точно є щось незвичайне.</div><div class="controls"><button class="icon-control" id="hintBtn" aria-label="Натяк" title="Натяк"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8.2 14.5a6 6 0 1 1 7.6 0c-.9.7-1.3 1.4-1.5 2.5h-4.6c-.2-1.1-.6-1.8-1.5-2.5Z"/><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button><button class="icon-control" id="restartBtn" aria-label="Почати знову" title="Почати знову"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4"/><path d="M3 4v7h7"/></svg></button></div></div><div class="inventory"><div class="inv-label">Інвентар</div><div id="inventoryItems"></div></div></section></main>
+</div>
+<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
+<script>
+(()=>{
+// Налаштування перед публікацією: зміни код; фото схованки додай у assets/hiding-place.jpg
+const CONFIG={unlockCode:'0611',hidingPlacePhoto:'assets/hiding-place.png'};
+const $=id=>document.getElementById(id);let scene=0,inventory=[],selected=null,flags={note:false,key:false,drawerOpened:false,spell:false,cabinetSolved:false,recipeRead:false},bottleSeq=[],mixAmounts={green:0,orange:0,purple:0};
+let memoryPortraitRevealed=false;let toastTimer;let ignoreMirrorClick=false;let mirrorClickResetTimer=null;
+const names={key:'Старовинний ключ',spell:'Картка Revelio'};
+function say(t){$('story').textContent=t}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function addItem(id){if(!inventory.includes(id)){inventory.push(id);renderInventory();toast('Отримано: '+names[id])}}
+function has(id){return inventory.includes(id)}
+function renderInventory(){$('inventoryItems').innerHTML='';inventory.forEach(id=>{let b=document.createElement('button');b.className='item'+(selected===id?' active':'');b.title=names[id];b.setAttribute('aria-label',names[id]);let img=document.createElement('img');img.src='assets/items/'+id+'.svg';img.alt=names[id];b.appendChild(img);b.onclick=()=>{if(id==='spell'){selected='spell';renderInventory();openRevelioInstruction();return}selected=selected===id?null:id;renderInventory();say(selected?'Обрано: '+names[id]+'. Тепер натисни на об’єкт, з яким хочеш використати предмет.':'Предмет відкладено.');};$('inventoryItems').appendChild(b)})}
+function hotspot(label,x,y,fn,sub='',w=18,h=18,cutout=''){let b=document.createElement('button');b.className='hotspot';b.style.left=x+'%';b.style.top=y+'%';b.style.width=w+'%';b.style.height=h+'%';b.setAttribute('aria-label',label);b.title=label+(sub?' — '+sub:'');if(cutout){b.classList.add('has-cutout');let img=document.createElement('img');img.src=cutout;img.alt='';b.appendChild(img)}let tip=document.createElement('span');tip.className='hotspot-label';tip.textContent=label;b.appendChild(tip);b.onclick=fn;$('hotspots').appendChild(b)}
+function showScene(){ $('hotspots').innerHTML='';$('art').className='scene-art';$('scene').classList.remove('photo-scene');$('art').innerHTML='';$('art').style.backgroundImage='';$('art').style.backgroundSize='';$('art').style.backgroundPosition='';$('art').style.backgroundRepeat='';
+ if(scene===0){
+ $('art').classList.add('image-scene');$('scene').classList.add('photo-scene');
+ say('Ти опинилася в кабінеті професора. На робочому столі лежать записи, а на полиці мерехтить дивне зелене світло.');
+ // 1/3 — робочий стіл: відкриває сюжетну підказку до зеленої книги.
+ hotspot('Робочий стіл',15.104,55.324,()=>{
+   if(!flags.note){flags.note=true;openModal('Записка професора','Серед рукописів ти знаходиш коротку нотатку: «Те, що шукаєш, сховане не в шухляді, а між сторінками книги, що світиться зеленим».');}
+   else say('Ти вже прочитала записку. Вона вказує на зелену книгу на полиці.');
+ },'Оглянути записи',29.622,21.181,'assets/hotspots/open-book.png');
+ // 2/3 — зелена книга: після підказки дає ключ.
+ hotspot('Зелена книга',1.693,31.944,()=>{
+   if(!flags.note){say('На полиці є книга з ледь помітним зеленим сяйвом. Але спершу варто оглянути записи на столі.');return}
+   if(!flags.key){flags.key=true;addItem('key');openModal('Ключ між сторінками','Книга відчиняється на сторінці з намальованою шухлядою. Між сторінками лежить старовинний ключ.');}
+   else say('Книга вже досліджена. На її сторінках більше нічого немає.');
+ },'Знайти приховане',8.919,15.625,'assets/hotspots/green-book.png');
+ // 3/3 — замкнена шухляда: використовує ключ і завершує локацію.
+ hotspot('Замкнена шухляда',22.070,72.222,()=>{
+   if(!has('key')){say('У центральній шухляді письмового столу є замок. Потрібен відповідний ключ.');return}
+   if(selected!=='key'){say('Ключ у тебе є. Обери його в інвентарі, а потім натисни на шухляду.');return}
+   if(!flags.drawerOpened){flags.drawerOpened=true;selected=null;openModal('Записка у шухляді','Шухляда відчиняється. Усередині лежить записка: «Три есенції покажуть шлях. Почни з місяця, продовж зіркою, заверши сонцем».','<button class="control" data-next>До класу зіллєваріння</button>');$('modal').querySelector('[data-next]').onclick=()=>{closeModal();scene=1;showScene()};}
+   else say('У шухляді більше нічого немає. Записку ти вже прочитала.');
+ },'Використати ключ',20.964,16.204,'assets/hotspots/locked-drawer.png');
+ }
+
+ if(scene===1){
+   $('art').classList.add('potions-scene');
+   say(flags.cabinetSolved
+     ? 'Інгредієнти знайдено. Прочитай рецепт у книзі та приготуй зілля в казані.'
+     : 'Треба навести лад у шафі, щоб знайти потрібні інгредієнти. Спершу досліди рецепт, а потім розбери шафу.');
+   // 1/3 — шафа з інгредієнтами: запускає обов'язкову Match-3 мінігру.
+   hotspot('Шафа з інгредієнтами',0,0,()=>{
+     if(flags.cabinetSolved){say('У шафі вже наведено лад. Усі потрібні інгредієнти знайдено.');return}
+     openMatch3();
+   },'Навести лад у шафі',37,67);
+   // 2/3 — книга-рецепт: показує точні пропорції.
+   hotspot('Книга з рецептом',60,49,()=>{
+     flags.recipeRead=true;
+     openModal('Рецепт магічного зілля',
+       'Змішай 1 порцію морських водоростей (зелений флакон), 3 порції вогняної есенції (помаранчевий флакон) і 2 порції порошку з пелюсток фіалок (фіолетовий флакон).',
+       '<button class="control" data-close>Зрозуміло</button>');
+   },'Прочитати рецепт',18,19);
+   // 3/3 — казан: доступний після Match-3 та прочитання рецепта.
+   hotspot('Казан для зілля',72,31,()=>{
+     if(!flags.cabinetSolved){say('Спершу треба навести лад у шафі та знайти всі інгредієнти.');return}
+     if(!flags.recipeRead){say('Не поспішай змішувати зілля. Спершу прочитай рецепт у відкритій книзі.');return}
+     openPotionMix();
+   },'Змішати інгредієнти',23,37);
+ }
+
+
+
+ if(scene===2){
+ $('art').classList.add('image-scene');$('scene').classList.add('photo-scene');
+ $('art').style.backgroundImage="url('assets/hall-of-memories.png')";
+ $('art').style.backgroundSize='100% 100%';
+ $('art').style.backgroundPosition='center';
+ $('art').style.backgroundRepeat='no-repeat';
+ // The portrait is composited into the water surface and revealed only after a valid Revelio gesture.
+ $('art').insertAdjacentHTML('beforeend','<div id="memoryMirror" aria-label="Дзеркало спогадів"><img id="memoryPortrait" src="assets/memory-portrait.png" alt="Ваш спільний портрет"><div class="memory-glow"></div></div>');
+ say(flags.spell
+   ? 'Ти опинилася в Залі спогадів. На картці зілля зображено рух Revelio. Повтори його пальцем на поверхні Дзеркала.'
+   : 'Ти опинилася в Залі спогадів. У центрі стоїть Дзеркало, а праворуч — скриня з кодовим замком.');
+ // Mirror hotspot covers the mirror surface. A pointer gesture, not a click, casts Revelio.
+ hotspot('Дзеркало спогадів',41.5,7.5,()=>{
+   if(ignoreMirrorClick){ignoreMirrorClick=false;return}
+   if(!has('spell')){say('Дзеркало мовчить. Спершу потрібно приготувати зілля та отримати картку Revelio.');return}
+   say('Повтори рух, зображений на картці Revelio: почни знизу, веди вгору, зроби петлю праворуч і заверши діагоналлю вниз-праворуч.');
+ },'Намалювати рух Revelio',17.5,70.5);
+ // Chest is a separate object. The code is requested only after the portrait has appeared.
+ hotspot('Скриня з кодовим замком',69,60,()=>{
+   if(!memoryPortraitRevealed){say('На скрині — чотиризначний кодовий замок. Спершу прояви портрет у Дзеркалі.');return}
+   openCodeChallenge();
+ },'Відкрити кодовий замок',29,34);
+ attachRevelioGesture();
+ }
+
+ renderInventory();
+}
+function openModal(title,body,buttons=''){ $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><h2>'+title+'</h2><p>'+body+'</p><div class="modal-actions">'+(buttons||'<button class="control" data-close>Продовжити</button>')+'</div>';$('modalOverlay').classList.add('show');$('modal').querySelector('.close').onclick=closeModal;$('modal').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);}
+function closeModal(){$('modalOverlay').classList.remove('show')}
+
+
+const POTION_COLORS=['green','yellow','purple','blue','red'];
+const POTION_LABELS={green:'Зелене зілля',yellow:'Жовте зілля',purple:'Фіолетове зілля',blue:'Синє зілля',red:'Червоне зілля',teal:'Бірюзове зілля'};
+const MATCH_SIZE=8, MATCH_GOAL=150, MAX_HINTS=3;
+let matchBoard=[],matchScore=0,matchSelected=null,matchBusy=false,matchComplete=false,matchHints=MAX_HINTS,hintTimer=null,matchHasPlayerMoved=false;
+let skipBottleCell=null,skipBottleClicks=0;
+
+function scanMatchBoard(board){
+  const cells=new Set(),runs=[],squares=[];
+  // Horizontal runs.
+  for(let r=0;r<MATCH_SIZE;r++){
+    let c=0;
+    while(c<MATCH_SIZE){
+      const color=board[r][c];
+      let end=c+1;
+      while(end<MATCH_SIZE&&board[r][end]===color)end++;
+      if(color&&end-c>=3){
+        const run=[];
+        for(let x=c;x<end;x++){const key=r+','+x;run.push(key);cells.add(key)}
+        runs.push({axis:'h',len:end-c,cells:run});
+      }
+      c=end;
+    }
+  }
+  // Vertical runs.
+  for(let c=0;c<MATCH_SIZE;c++){
+    let r=0;
+    while(r<MATCH_SIZE){
+      const color=board[r][c];
+      let end=r+1;
+      while(end<MATCH_SIZE&&board[end][c]===color)end++;
+      if(color&&end-r>=3){
+        const run=[];
+        for(let y=r;y<end;y++){const key=y+','+c;run.push(key);cells.add(key)}
+        runs.push({axis:'v',len:end-r,cells:run});
+      }
+      r=end;
+    }
+  }
+  // 2x2 squares.
+  for(let r=0;r<MATCH_SIZE-1;r++)for(let c=0;c<MATCH_SIZE-1;c++){
+    const color=board[r][c];
+    if(color&&board[r][c+1]===color&&board[r+1][c]===color&&board[r+1][c+1]===color){
+      const sq=[r+','+c,r+','+(c+1),(r+1)+','+c,(r+1)+','+(c+1)];
+      sq.forEach(k=>cells.add(k));squares.push(sq);
+    }
+  }
+
+  // Score each connected cross (intersecting horizontal + vertical runs) once.
+  const crossRuns=new Set(),crossComponents=[];
+  for(let i=0;i<runs.length;i++){
+    if(crossRuns.has(i))continue;
+    const queue=[i],component=new Set([i]);
+    while(queue.length){
+      const current=queue.shift();
+      for(let j=0;j<runs.length;j++){
+        if(component.has(j))continue;
+        const intersects=runs[current].cells.some(k=>runs[j].cells.includes(k));
+        if(intersects){component.add(j);queue.push(j)}
+      }
+    }
+    const axes=new Set([...component].map(idx=>runs[idx].axis));
+    if(axes.has('h')&&axes.has('v')){
+      component.forEach(idx=>crossRuns.add(idx));
+      crossComponents.push(component);
+    }
+  }
+  let points=0;
+  crossComponents.forEach(()=>points+=15);
+  runs.forEach((run,i)=>{
+    if(crossRuns.has(i))return;
+    points+=run.len>=5?10:run.len===4?5:3;
+  });
+  points+=squares.length*8;
+  return {cells,points,runs,squares};
+}
+
+
+function createsMatchAtSwap(board,r1,c1,r2,c2){
+  // Only matches newly created by this swap count. This handles extending an
+  // existing 3-run across a gap, e.g. GGG.GG -> GGGGGG.
+  const before=scanMatchBoard(board);
+  const tmp=board[r1][c1];
+  board[r1][c1]=board[r2][c2];
+  board[r2][c2]=tmp;
+  const after=scanMatchBoard(board);
+  const newlyMatched=[...after.cells].filter(key=>!before.cells.has(key));
+  const destinationKeys=[r1+','+c1,r2+','+c2];
+  const valid=newlyMatched.some(key=>destinationKeys.includes(key));
+  board[r2][c2]=board[r1][c1];
+  board[r1][c1]=tmp;
+  return valid;
+}
+
+function findPossibleMove(board){
+  for(let r=0;r<MATCH_SIZE;r++)for(let c=0;c<MATCH_SIZE;c++){
+    if(c+1<MATCH_SIZE&&createsMatchAtSwap(board,r,c,r,c+1))return [{r,c},{r,c:c+1}];
+    if(r+1<MATCH_SIZE&&createsMatchAtSwap(board,r,c,r+1,c))return [{r,c},{r:r+1,c}];
+  }
+  return null;
+}
+
+function makeMatchBoard(allowOpeningMatches=true){
+  // Opening/restart boards are genuinely shuffled; pre-existing combinations
+  // are cleared for free. A dead-board recovery after play uses a clean board
+  // so a random reshuffle cannot award free points.
+  for(let attempt=0;attempt<1200;attempt++){
+    const board=[];
+    for(let r=0;r<MATCH_SIZE;r++){
+      board[r]=[];
+      for(let c=0;c<MATCH_SIZE;c++){
+        let color;
+        if(allowOpeningMatches){
+          color=POTION_COLORS[Math.floor(Math.random()*POTION_COLORS.length)];
+        }else{
+          const choices=POTION_COLORS.filter(candidate=>{
+            const h=c>=2&&board[r][c-1]===candidate&&board[r][c-2]===candidate;
+            const v=r>=2&&board[r-1][c]===candidate&&board[r-2][c]===candidate;
+            const sq=r>=1&&c>=1&&board[r-1][c]===candidate&&board[r][c-1]===candidate&&board[r-1][c-1]===candidate;
+            return !h&&!v&&!sq;
+          });
+          color=choices[Math.floor(Math.random()*choices.length)];
+        }
+        board[r][c]=color;
+      }
+    }
+    if(allowOpeningMatches || (scanMatchBoard(board).cells.size===0&&findPossibleMove(board)))return board;
+  }
+  return makeMatchBoard(allowOpeningMatches);
+}
+
+let matchIgnoreClickUntil=0;
+function renderMatchBoard(){
+  const boardEl=$('match3Board');if(!boardEl)return;
+  boardEl.innerHTML='';
+  matchBoard.forEach((row,r)=>row.forEach((color,c)=>{
+    const tile=document.createElement('button');
+    tile.className='match3-tile'+(matchSelected&&matchSelected.r===r&&matchSelected.c===c?' selected':'');
+    tile.type='button';tile.dataset.r=r;tile.dataset.c=c;
+    tile.setAttribute('aria-label',POTION_LABELS[color]||'Магічне зілля');
+    tile.innerHTML='<img src="assets/potions/match3-'+color+'.png" alt="">';
+    tile.disabled=matchBusy||matchComplete;
+    tile.addEventListener('click',()=>{
+      if(Date.now()<matchIgnoreClickUntil)return;
+      const cellKey=r+','+c;
+      if(skipBottleCell===cellKey)skipBottleClicks++;
+      else{skipBottleCell=cellKey;skipBottleClicks=1}
+      if(skipBottleClicks>=5){
+        skipBottleCell=null;skipBottleClicks=0;
+        matchBusy=true;matchComplete=true;matchSelected=null;
+        renderMatchBoard();
+        $('match3Success').hidden=false;
+        $('match3Success').innerHTML='Ти знайшла хитрий спосіб упорядкувати шафу!<br><button class="control" id="claimIngredients" style="margin-top:9px">Забрати інгредієнти</button>';
+        $('claimIngredients').onclick=()=>{flags.cabinetSolved=true;closeModal();say('У шафі нарешті лад. Ти знайшла потрібні інгредієнти. Тепер можна готувати зілля.');toast('Інгредієнти знайдено!')};
+        toast('Таємний спосіб знайдено!');
+        return;
+      }
+      if(skipBottleClicks>1)toast('Ще '+(5-skipBottleClicks)+' натискання на цей самий флакон');
+      selectMatchTile(r,c);
+    });
+    tile.addEventListener('pointerdown',e=>{
+      if(matchBusy||matchComplete)return;
+      tile.setPointerCapture?.(e.pointerId);
+      tile.dataset.pointerStart='1';
+    });
+    tile.addEventListener('pointerup',e=>{
+      if(!tile.dataset.pointerStart)return;
+      tile.dataset.pointerStart='';
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.match3-tile');
+      if(target&&target!==tile){
+        const rr=Number(target.dataset.r),cc=Number(target.dataset.c);
+        if(Math.abs(rr-r)+Math.abs(cc-c)===1){
+          e.preventDefault();
+          matchIgnoreClickUntil=Date.now()+450;
+          tryMatchSwap(r,c,rr,cc);
+        }
+      }
+    });
+    boardEl.appendChild(tile);
+  }));
+  $('matchScore').textContent=matchScore;
+  $('matchProgress').style.width=Math.min(100,matchScore/MATCH_GOAL*100)+'%';
+  const hintBtn=$('matchHintBtn');
+  if(hintBtn)hintBtn.textContent='💡 Підказка ('+matchHints+')';
+}
+
+function selectMatchTile(r,c){
+  if(matchBusy||matchComplete)return;
+  if(!matchSelected){matchSelected={r,c};renderMatchBoard();return}
+  const a=matchSelected;matchSelected=null;
+  if(a.r===r&&a.c===c){renderMatchBoard();return}
+  if(Math.abs(a.r-r)+Math.abs(a.c-c)===1){tryMatchSwap(a.r,a.c,r,c);return}
+  matchSelected={r,c};renderMatchBoard();
+}
+
+function tryMatchSwap(r1,c1,r2,c2){
+  if(matchBusy||matchComplete)return;
+  // A board should never contain unresolved matches when a player can move.
+  const pending=scanMatchBoard(matchBoard);
+  if(pending.cells.size){
+    matchBusy=true;
+    resolveMatchCascades();
+    return;
+  }
+  if(!createsMatchAtSwap(matchBoard,r1,c1,r2,c2)){
+    matchSelected=null;renderMatchBoard();
+    const a=$('match3Board').querySelector('[data-r="'+r1+'"][data-c="'+c1+'"]');
+    const b=$('match3Board').querySelector('[data-r="'+r2+'"][data-c="'+c2+'"]');
+    if(a&&b){
+      a.animate([{transform:'translate(0,0)'},{transform:'translate(5px,0)'},{transform:'translate(0,0)'}],180);
+      b.animate([{transform:'translate(0,0)'},{transform:'translate(-5px,0)'},{transform:'translate(0,0)'}],180);
+    }
+    toast('Ця перестановка не утворює нової комбінації.');return;
+  }
+  const boardEl=$('match3Board');
+  const firstBefore=boardEl.querySelector('[data-r="'+r1+'"][data-c="'+c1+'"]')?.getBoundingClientRect();
+  const secondBefore=boardEl.querySelector('[data-r="'+r2+'"][data-c="'+c2+'"]')?.getBoundingClientRect();
+  const tmp=matchBoard[r1][c1];matchBoard[r1][c1]=matchBoard[r2][c2];matchBoard[r2][c2]=tmp;
+  matchHasPlayerMoved=true;
+  matchSelected=null;matchBusy=true;renderMatchBoard();
+  const firstNow=boardEl.querySelector('[data-r="'+r1+'"][data-c="'+c1+'"]');
+  const secondNow=boardEl.querySelector('[data-r="'+r2+'"][data-c="'+c2+'"]');
+  const firstAfter=firstNow?.getBoundingClientRect();
+  const secondAfter=secondNow?.getBoundingClientRect();
+  if(firstNow&&firstBefore&&secondAfter){
+    const dx=secondAfter.left-firstBefore.left,dy=secondAfter.top-firstBefore.top;
+    firstNow.animate([{transform:`translate(${dx}px,${dy}px) scale(.92)`},{transform:'translate(0,0) scale(1)'}],{duration:230,easing:'cubic-bezier(.2,.75,.3,1)'});
+  }
+  if(secondNow&&secondBefore&&firstAfter){
+    const dx=firstAfter.left-secondBefore.left,dy=firstAfter.top-secondBefore.top;
+    secondNow.animate([{transform:`translate(${dx}px,${dy}px) scale(.92)`},{transform:'translate(0,0) scale(1)'}],{duration:230,easing:'cubic-bezier(.2,.75,.3,1)'});
+  }
+  setTimeout(resolveMatchCascades,250);
+}
+
+function resolveMatchCascades(){
+  const found=scanMatchBoard(matchBoard);
+  if(!found.cells.size){
+    // The board is now stable: no line or 2x2 match remains.
+    // Opening cascades stay free until the first accepted player swap.
+    const finalCheck=scanMatchBoard(matchBoard);
+    if(finalCheck.cells.size){
+      setTimeout(resolveMatchCascades,0);
+      return;
+    }
+    matchBusy=false;
+    if(matchScore>=MATCH_GOAL){
+      matchComplete=true;renderMatchBoard();
+      $('match3Success').hidden=false;
+      $('match3Success').innerHTML='Шафа впорядкована! Ти знайшла потрібні інгредієнти.<br><button class="control" id="claimIngredients" style="margin-top:9px">Забрати інгредієнти</button>';
+      $('claimIngredients').onclick=()=>{flags.cabinetSolved=true;closeModal();say('У шафі нарешті лад. Ти знайшла потрібні інгредієнти. Тепер можна готувати зілля.');toast('Інгредієнти знайдено!')};
+    }else{
+      if(!findPossibleMove(matchBoard))shuffleMatchBoard(false);
+      else renderMatchBoard();
+    }
+    return;
+  }
+  if(matchHasPlayerMoved)matchScore+=found.points;
+  found.cells.forEach(key=>{
+    const [r,c]=key.split(',').map(Number);
+    const tile=$('match3Board').querySelector('[data-r="'+r+'"][data-c="'+c+'"]');
+    if(tile)tile.classList.add('puffing');
+  });
+  $('matchScore').textContent=matchScore;
+  $('matchProgress').style.width=Math.min(100,matchScore/MATCH_GOAL*100)+'%';
+  setTimeout(()=>{
+    found.cells.forEach(key=>{const [r,c]=key.split(',').map(Number);matchBoard[r][c]=null});
+    const falling=new Set();
+    for(let c=0;c<MATCH_SIZE;c++){
+      const remaining=[];
+      for(let r=MATCH_SIZE-1;r>=0;r--)if(matchBoard[r][c])remaining.push(matchBoard[r][c]);
+      for(let r=MATCH_SIZE-1;r>=0;r--){
+        if(r>=MATCH_SIZE-remaining.length)matchBoard[r][c]=remaining[MATCH_SIZE-1-r];
+        else{matchBoard[r][c]=POTION_COLORS[Math.floor(Math.random()*POTION_COLORS.length)];falling.add(r+','+c)}
+      }
+    }
+    renderMatchBoard();
+    falling.forEach(key=>{
+      const [r,c]=key.split(',').map(Number);
+      $('match3Board').querySelector('[data-r="'+r+'"][data-c="'+c+'"]')?.classList.add('falling');
+    });
+    setTimeout(resolveMatchCascades,260);
+  },350);
+}
+function updateHintButton(){
+  const b=$('matchHintBtn');if(b)b.textContent='💡 Підказка ('+matchHints+')';
+}
+function showMatchHint(){
+  if(matchBusy||matchComplete)return;
+  if(matchHints<=0){toast('Підказки закінчилися.');return}
+  const move=findPossibleMove(matchBoard);
+  if(!move){shuffleMatchBoard(false);return}
+  matchHints--;
+  updateHintButton();
+  const boardEl=$('match3Board');
+  const a=boardEl.querySelector('[data-r="'+move[0].r+'"][data-c="'+move[0].c+'"]');
+  const b=boardEl.querySelector('[data-r="'+move[1].r+'"][data-c="'+move[1].c+'"]');
+  [a,b].forEach(tile=>{if(tile){tile.classList.add('hint-glow');tile.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:650,iterations:2})}});
+  clearTimeout(hintTimer);
+  hintTimer=setTimeout(()=>[a,b].forEach(tile=>tile?.classList.remove('hint-glow')),1500);
+}
+function shuffleMatchBoard(resetGame=true){
+  if(matchBusy)return;
+  if(resetGame){matchScore=0;matchHints=MAX_HINTS;matchHasPlayerMoved=false}
+  matchSelected=null;matchComplete=false;
+  matchBoard=makeMatchBoard();
+  const success=$('match3Success');if(success){success.hidden=true;success.innerHTML=''}
+  const openingMatches=scanMatchBoard(matchBoard);
+  if(openingMatches.cells.size){
+    matchBusy=true;
+    renderMatchBoard();updateHintButton();
+    setTimeout(resolveMatchCascades,120);
+  }else{
+    renderMatchBoard();updateHintButton();
+  }
+  toast(resetGame?'Шафа струснулася — спробуй ще раз!':'Флакони перемішано. Можливих ходів більше немає.');
+}
+function openMatch3(){
+  skipBottleCell=null;skipBottleClicks=0;
+  matchScore=0;matchHints=MAX_HINTS;matchSelected=null;matchBusy=false;matchComplete=false;matchHasPlayerMoved=false;
+  matchBoard=makeMatchBoard();
+  $('modal').className='modal match3-modal';
+  $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><h2>Наведи лад у шафі</h2><p class="match3-intro">Збери однакові зілля в ряди або квадрати, щоб знайти потрібні інгредієнти.</p><div class="match3-stats"><span>Очки: <strong id="matchScore">0</strong></span><span>Мета: <strong>150</strong></span></div><div style="height:7px;background:#17151d;border-radius:8px;max-width:480px;margin:0 auto 10px;overflow:hidden"><div id="matchProgress" style="height:100%;width:0;background:linear-gradient(90deg,#80bd82,#e6c06c);transition:width .2s"></div></div><div class="match3-board" id="match3Board"></div><div class="match3-actions"><button class="control" id="matchHintBtn">💡 Підказка (3)</button><button class="control" id="matchShuffleBtn">↻ Потрусити шафу</button></div><p class="match3-help">Обери флакон, а потім сусідній, щоб поміняти їх місцями. Комбінації з 3 і більше однакових флаконів зникають.</p><div class="match3-success" id="match3Success" hidden></div>';
+  $('modalOverlay').classList.add('show');
+  $('modal').querySelector('.close').onclick=closeModal;
+  $('matchHintBtn').onclick=showMatchHint;
+  $('matchShuffleBtn').onclick=()=>shuffleMatchBoard(true);
+  const openingMatches=scanMatchBoard(matchBoard);
+  if(openingMatches.cells.size){
+    matchBusy=true;
+    renderMatchBoard();
+    setTimeout(resolveMatchCascades,120);
+  }else{
+    renderMatchBoard();updateHintButton();
+    if(!findPossibleMove(matchBoard))shuffleMatchBoard(false);
+  }
+}
+
+function openPotionMix(){
+  if(!flags.cabinetSolved){say('Спершу знайди інгредієнти в шафі.');return}
+  if(!flags.recipeRead){say('Спершу прочитай рецепт у відкритій книзі.');return}
+  $('modal').className='modal';
+  $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><h2>Казан для зілля</h2><p class="mix-instruction">Натискай на флакони, щоб додати порції до казана. Поточна кількість відображається біля кожного флакона.</p><div class="mix-table"><button class="mix-bottle" data-add="green" aria-label="Додати зелений флакон"><img src="assets/potions/green.png" alt=""><span class="mix-count" id="mix-green">0</span></button><button class="mix-bottle" data-add="orange" aria-label="Додати помаранчевий флакон"><img src="assets/potions/orange.png" alt=""><span class="mix-count" id="mix-orange">0</span></button><button class="mix-bottle" data-add="purple" aria-label="Додати фіолетовий флакон"><img src="assets/potions/purple.png" alt=""><span class="mix-count" id="mix-purple">0</span></button></div><div class="mix-actions"><button class="control" id="mixReset">Почати змішування знову</button><button class="control" id="mixCheck">Перевірити казан</button></div><p id="mixError" style="min-height:22px;color:#e5a18e;text-align:center;margin:10px 0 0"></p>';
+  $('modalOverlay').classList.add('show');$('modal').querySelector('.close').onclick=closeModal;
+  const required={green:1,orange:3,purple:2};
+  function updateMix(){
+    Object.keys(mixAmounts).forEach(k=>{
+      $('mix-'+k).textContent=mixAmounts[k];
+      const btn=$('modal').querySelector('[data-add="'+k+'"]');
+      btn.disabled=false;
+    });
+  }
+  $('modal').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.add;
+    mixAmounts[k]++;
+    updateMix();$('mixError').textContent='';
+    b.animate([{transform:'translateY(-5px) scale(1.06)'},{transform:'translateY(0) scale(1)'}],180);
+  });
+  $('mixReset').onclick=()=>{mixAmounts={green:0,orange:0,purple:0};updateMix();$('mixError').textContent='Змішування скинуто. Можна почати заново.'};
+  $('mixCheck').onclick=()=>{
+    const correct=mixAmounts.green===1&&mixAmounts.orange===3&&mixAmounts.purple===2;
+    if(!correct){
+      const tooMuch=Object.keys(required).some(k=>mixAmounts[k]>required[k]);
+      const tooLittle=Object.keys(required).some(k=>mixAmounts[k]<required[k]);
+      $('mixError').textContent=tooMuch
+        ? 'Забагато інгредієнта! Поточні порції: зелений — '+mixAmounts.green+', помаранчевий — '+mixAmounts.orange+', фіолетовий — '+mixAmounts.purple+'. Почни змішування знову.'
+        : (tooLittle?'Інгредієнтів ще недостатньо. Додай потрібні порції або почни знову.':'Перевір пропорції та спробуй ще раз.');
+      return
+    }
+    closeModal();flags.spell=true;addItem('spell');
+    openModal('Зілля готове!','Суміш спалахує сріблястим світлом. У тумані проявляється картка заклинання Revelio:<br><img src="assets/revelio-wand-motion.png" alt="Рух заклинання Revelio" style="display:block;width:112px;max-height:150px;object-fit:contain;margin:12px auto;padding:8px;background:#f4e7c8;border:1px solid #b69a68;border-radius:8px">Запам’ятай рух. У Залі спогадів його потрібно буде намалювати безпосередньо на Дзеркалі — пальцем або мишкою.','<button class="control" data-next>До Зали спогадів</button>');
+    $('modal').querySelector('[data-next]').onclick=()=>{closeModal();scene=2;showScene()};
+  };
+  updateMix();
+}
+
+
+
+function openRevelioInstruction(){
+ $('modal').className='modal';
+ $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><h2>Картка заклинання Revelio</h2><p>Запам’ятай рух на картці. Закрий її та повтори цей жест безпосередньо на поверхні Дзеркала спогадів.</p><div class="revelio-motion-card"><img src="assets/revelio-wand-motion.png" alt="Схема руху Revelio"></div><p class="revelio-motion-caption">Почни з нижньої точки, веди вгору, зроби петлю праворуч і заверши діагональним рухом униз-праворуч.</p><div class="modal-actions"><button class="control" id="returnToBowl">До Чаші спогадів</button></div>';
+ $('modalOverlay').classList.add('show');
+ $('modal').querySelector('.close').onclick=closeModal;
+ $('returnToBowl').onclick=closeModal;
+}
+
+function attachRevelioGesture(){
+ const target=[...$('hotspots').querySelectorAll('.hotspot')].find(el=>el.getAttribute('aria-label')==='Дзеркало спогадів');
+ const mirror=$('memoryMirror');
+ if(!target||!mirror)return;
+ target.style.touchAction='none';
+ target.style.cursor='crosshair';
+ let points=[],drawing=false,svg=null,path=null,pointerId=null;
+
+ const drawPath=()=>{
+   if(!svg){
+     svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     svg.setAttribute('viewBox','0 0 1000 1000');
+     svg.setAttribute('preserveAspectRatio','none');
+     svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:8';
+     path=document.createElementNS('http://www.w3.org/2000/svg','path');
+     path.setAttribute('fill','none');
+     path.setAttribute('stroke','#9eeaff');
+     path.setAttribute('stroke-width','24');
+     path.setAttribute('stroke-linecap','round');
+     path.setAttribute('stroke-linejoin','round');
+     path.style.filter='drop-shadow(0 0 12px #54cfff)';
+     svg.appendChild(path);
+     mirror.appendChild(svg);
+   }
+   const r=mirror.getBoundingClientRect();
+   const d=points.map((p,i)=>(i?'L':'M')+
+     ((p.x-r.left)/r.width*1000).toFixed(1)+' '+
+     ((p.y-r.top)/r.height*1000).toFixed(1)).join(' ');
+   path.setAttribute('d',d);
+ };
+
+ // Recognize the overall Revelio motion rather than requiring a near-perfect trace.
+ // This tolerates differences in finger size, screen aspect ratio and drawing speed.
+ const validGesture=raw=>{
+   if(raw.length<5)return false;
+   const r=mirror.getBoundingClientRect();
+   let p=raw.map(v=>({x:(v.x-r.left)/r.width,y:(v.y-r.top)/r.height}));
+   const xs=p.map(v=>v.x),ys=p.map(v=>v.y);
+   const minX=Math.min(...xs),maxX=Math.max(...xs);
+   const minY=Math.min(...ys),maxY=Math.max(...ys);
+   const w=maxX-minX,hh=maxY-minY;
+   if(w<0.16||hh<0.34)return false;
+   p=p.map(v=>({x:(v.x-minX)/w,y:(v.y-minY)/hh}));
+   const first=p[0],last=p[p.length-1];
+   // Start in the lower-left and finish in the lower-right.
+   if(!(first.y>0.62&&first.x<0.58&&last.y>0.62&&last.x>0.48))return false;
+   // First half must travel upward; final section must turn down/right.
+   const topIndex=p.reduce((best,v,i)=>v.y<p[best].y?i:best,0);
+   if(topIndex<1||topIndex>Math.floor(p.length*0.78))return false;
+   const top=p[topIndex];
+   if(top.y>0.48)return false;
+   const tail=p.slice(Math.max(topIndex+1,Math.floor(p.length*0.62)));
+   if(!tail.length)return false;
+   const tailEnd=tail[tail.length-1];
+   if(tailEnd.x<top.x+0.12||tailEnd.y<top.y+0.12)return false;
+   // Require a visible rightward loop/arc after the upward stroke.
+   const upperRight=p.slice(topIndex).some(v=>v.x>top.x+0.12&&v.y<0.78);
+   return upperRight;
+ };
+
+ const finish=()=>{
+   if(!drawing)return;
+   drawing=false;
+   const ok=validGesture(points);
+   if(svg){
+     const oldSvg=svg;
+     oldSvg.style.transition='opacity .25s';
+     oldSvg.style.opacity='0';
+     setTimeout(()=>oldSvg.remove(),260);
+   }
+   svg=null;path=null;
+   ignoreMirrorClick=true;
+   clearTimeout(mirrorClickResetTimer);
+   mirrorClickResetTimer=setTimeout(()=>{ignoreMirrorClick=false},650);
+   if(ok){
+     memoryPortraitRevealed=true;
+     selected=null;
+     const portrait=$('memoryPortrait');
+     if(portrait)portrait.classList.add('revealed');
+     mirror.classList.add('memory-awakened');
+     say('Revelio! Поверхня Дзеркала засвітилася, і з магічного туману поступово проявився ваш спільний портрет. Праворуч чекає скриня.');
+     toast('Спогад відкрито!');
+   }else{
+     say('Дзеркало ледь мерехтить, але заклинання не спрацювало. Почни знизу ліворуч, проведи вгору, зроби дугу праворуч і заверши рухом униз-праворуч.');
+     toast('Спробуй повторити рух');
+   }
+   points=[];
+ };
+
+ target.addEventListener('pointerdown',e=>{
+   if(!has('spell')||memoryPortraitRevealed)return;
+   drawing=true;pointerId=e.pointerId;
+   points=[{x:e.clientX,y:e.clientY}];
+   e.preventDefault();
+   try{target.setPointerCapture(e.pointerId)}catch(_){}
+   if(svg)svg.remove();
+   svg=null;path=null;
+   drawPath();
+ });
+ target.addEventListener('pointermove',e=>{
+   if(!drawing||e.pointerId!==pointerId)return;
+   e.preventDefault();
+   const last=points[points.length-1];
+   if(Math.hypot(e.clientX-last.x,e.clientY-last.y)>2){
+     points.push({x:e.clientX,y:e.clientY});
+     drawPath();
+   }
+ });
+ target.addEventListener('pointerup',e=>{
+   if(!drawing||e.pointerId!==pointerId)return;
+   e.preventDefault();
+   finish();
+ });
+ target.addEventListener('pointercancel',e=>{
+   if(!drawing||e.pointerId!==pointerId)return;
+   finish();
+ });
+}
+
+
+function openCodeChallenge(){
+ $('modal').className='modal';
+ $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><form id="codeForm" style="padding-top:18px"><input id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="••••" aria-label="Чотиризначний код" style="display:block;width:100%;padding:13px 15px;border:1px solid #a98a57;border-radius:8px;background:#171522;color:#f5e7c8;font:600 28px Georgia,serif;letter-spacing:.45em;text-align:center"><p id="codeError" role="status" style="min-height:22px;color:var(--bad);font-size:16px;margin:8px 0"></p><div class="modal-actions"><button type="submit" class="control">Відкрити</button></div></form>';
+ $('modalOverlay').classList.add('show');$('modal').querySelector('.close').onclick=closeModal;
+ const input=$('codeInput');input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,4);$('codeError').textContent=''});
+ $('codeForm').onsubmit=e=>{e.preventDefault();if(input.value.length!==4){$('codeError').textContent='Введи чотири цифри.';return}if(input.value!==CONFIG.unlockCode){$('codeError').textContent='Неправильний код.';input.value='';input.focus();return}openFinalReveal()};
+ setTimeout(()=>input.focus(),100);
+}
+
+
+function openFinalReveal(){
+ $('modal').className='modal';
+ $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><div class="photo-frame" id="photoFrame"><img src="assets/hiding-place.png" alt="Місце схованки"></div><div class="modal-actions"><button class="control" data-close>Завершити</button></div>';
+ $('modalOverlay').classList.add('show');$('modal').querySelector('.close').onclick=closeModal;$('modal').querySelector('[data-close]').onclick=closeModal;
+ const img=new Image();img.alt='Місце схованки';img.onload=()=>{$('photoFrame').innerHTML='';$('photoFrame').appendChild(img)};img.onerror=()=>{};img.src=CONFIG.hidingPlacePhoto;
+}
+
+$('hintBtn').onclick=()=>{let hints=scene===0?(!flags.note?'Почни з робочого столу: серед паперів є записка.':!flags.key?'Записка вказує на книгу із зеленим сяйвом на полиці.':'Обери старовинний ключ в інвентарі та використай його на замкненій шухляді.'):(scene===1?(!flags.cabinetSolved?'Збери щонайменше 150 очок у грі «3 в ряд», щоб знайти інгредієнти.':(!flags.recipeRead?'Прочитай рецепт у відкритій книзі.':'Використай казан і відміряй 1 зелену, 3 помаранчеві та 2 фіолетові порції.')):'Застосуй Revelio до Дзеркала спогадів. Вона підкаже, де шукати чотиризначний код.');say(hints)};
+$('restartBtn').onclick=()=>{if(confirm('Почати пригоду спочатку? Увесь прогрес буде скинуто.')){scene=0;inventory=[];selected=null;flags={note:false,key:false,drawerOpened:false,spell:false,cabinetSolved:false,recipeRead:false};mixAmounts={green:0,orange:0,purple:0};memoryPortraitRevealed=false;matchBusy=false;matchComplete=false;matchSelected=null;clearTimeout(hintTimer);$('modalOverlay').classList.remove('show');$('art').style.backgroundImage='';$('art').style.backgroundSize='';$('art').style.backgroundPosition='';$('art').style.backgroundRepeat='';showScene()}};
+showScene();
+})();
+</script></body></html>
+
+<style>
+
+.match3-board{grid-template-columns:repeat(8,minmax(0,1fr));width:min(76vw,480px)}
+.match3-tile{min-width:0;min-height:0;overflow:hidden;aspect-ratio:1;padding:1px}
+.match3-tile img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;pointer-events:none;filter:saturate(1.9) contrast(1.12) brightness(1.06) drop-shadow(0 1px 2px #0008)}
+.match3-tile.selected img{transform:scale(1.05)}
+.match3-tile.puffing img{animation:potionPuff .34s ease-out forwards}
+.match3-tile.falling img{animation:potionFall .24s cubic-bezier(.2,.75,.3,1) both}
+.match3-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px auto 10px}
+.match3-actions .control{font-size:15px;padding:8px 13px}
+.match3-tile.hint-glow{outline:3px solid #ffe27b;outline-offset:-3px;box-shadow:0 0 12px 4px #ffd95caa;z-index:4}
+@keyframes hintPulse{0%,100%{filter:drop-shadow(0 0 2px #ffd95c)}50%{filter:drop-shadow(0 0 12px #ffe27b)}}
+@media(max-width:650px){.match3-board{width:min(90vw,440px);gap:3px;padding:5px}.match3-actions .control{font-size:13px;padding:7px 10px}}
+
+</style>
+
+<style>
+.match3-board{grid-template-columns:repeat(8,minmax(0,1fr));width:min(76vw,480px);gap:4px}
+.match3-tile{aspect-ratio:1;min-width:0;min-height:0;padding:0;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.match3-tile img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;pointer-events:none;filter:saturate(1.55) contrast(1.08) brightness(1.05) drop-shadow(0 2px 2px #0008)}
+.match3-tile.puffing img{animation:potionPuff .34s ease-out forwards}
+.match3-tile.falling img{animation:potionFall .24s cubic-bezier(.2,.75,.3,1) both}
+.match3-tile.selected{outline:2px solid #ffe27b;outline-offset:-2px}
+@media(max-width:650px){.match3-board{width:min(90vw,440px);gap:3px;padding:4px}}
+</style>
+
+<style>
+.match3-board{grid-template-columns:repeat(8,minmax(0,1fr))}
+.match3-tile{
+  aspect-ratio:1;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  border:1px solid #493b2c;
+  border-radius:7px;
+  background:#c9ad70;
+  box-shadow:inset 0 1px 2px #f4dfa5aa,0 1px 2px #120e0a66;
+  touch-action:none;
+}
+.match3-tile img{
+  display:block;
+  width:100%;
+  height:88%;
+  max-width:100%;
+  max-height:88%;
+  object-fit:contain;
+  object-position:center;
+  pointer-events:none;
+  filter:saturate(1.55) contrast(1.08) brightness(1.05) drop-shadow(0 2px 2px #0008);
+}
+.match3-tile.puffing img{animation:potionPuff .34s ease-out forwards}
+.match3-tile.falling img{animation:potionFall .24s cubic-bezier(.2,.75,.3,1) both}
+.match3-tile.selected{outline:2px solid #ffe27b;outline-offset:-2px}
+@media(max-width:650px){.match3-board{width:min(90vw,440px);gap:3px;padding:4px}}
+</style>
+
+<style>
+.match3-board{grid-template-columns:repeat(8,minmax(0,1fr))}
+.match3-tile{
+  aspect-ratio:1;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  overflow:hidden !important;
+  display:grid;
+  place-items:center;
+  border:1px solid #493b2c;
+  border-radius:7px;
+  background:#c9ad70;
+  box-sizing:border-box;
+  touch-action:none;
+}
+.match3-tile img{
+  display:block !important;
+  width:84% !important;
+  height:84% !important;
+  max-width:84% !important;
+  max-height:84% !important;
+  object-fit:contain !important;
+  object-position:center;
+  pointer-events:none;
+  flex:none;
+  filter:saturate(1.35) contrast(1.06) brightness(1.03) drop-shadow(0 2px 2px #0008);
+}
+.match3-tile.puffing img{animation:potionPuff .34s ease-out forwards}
+.match3-tile.falling img{animation:potionFall .24s cubic-bezier(.2,.75,.3,1) both}
+.match3-tile.selected{outline:2px solid #ffe27b;outline-offset:-2px}
+</style>
+
+<style>
+.match3-tile{overflow:hidden !important;display:grid !important;place-items:center !important;box-sizing:border-box !important}
+.match3-tile img{width:90% !important;height:90% !important;max-width:90% !important;max-height:90% !important;object-fit:contain !important;object-position:center center !important;display:block !important;flex:none !important}
+</style>
+
+<style>
+.match3-tile{
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:#c9ad70 url('assets/match3-cell.png') center center / 100% 100% no-repeat !important;
+  overflow:hidden !important;
+  display:grid !important;
+  place-items:center !important;
+  box-sizing:border-box !important;
+}
+.match3-tile img{
+  width:auto !important;
+  height:88% !important;
+  max-width:90% !important;
+  max-height:88% !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  display:block !important;
+  flex:none !important;
+  margin:0 auto !important;
+}
+.revelio-motion-card{
+  width:min(190px,60%);
+  margin:14px auto;
+  padding:10px;
+  border:1px solid #b69a68;
+  border-radius:10px;
+  background:#f4e7c8;
+  box-shadow:0 3px 12px #0003;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.revelio-motion-card img{
+  display:block;
+  width:100%;
+  max-width:130px;
+  height:auto;
+  object-fit:contain;
+}
+.revelio-motion-caption{
+  text-align:center;
+  color:#ead9b5;
+  line-height:1.55;
+  font-style:italic;
+}
+</style>
+
+<style>
+.match3-board{overflow:hidden !important}
+.match3-tile{
+  position:relative !important;
+  overflow:hidden !important;
+  contain:paint;
+  box-sizing:border-box !important;
+  display:grid !important;
+  place-items:center !important;
+}
+.match3-tile img{
+  position:relative !important;
+  display:block !important;
+  width:auto !important;
+  height:82% !important;
+  max-width:82% !important;
+  max-height:82% !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  margin:0 auto !important;
+  flex:none !important;
+}
+</style>
+
+<style>
+#memoryMirror{
+ position:absolute;left:34%;top:32%;width:32%;height:13%;
+ border-radius:50%;overflow:hidden;z-index:2;pointer-events:none;
+ background:radial-gradient(ellipse at center,#182a45 0%,#071323 68%,transparent 72%);
+ box-shadow:0 0 22px #64cfff55,inset 0 0 20px #8bdcff55;
+}
+#memoryMirror img{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:center 42%;opacity:0;filter:saturate(.82) sepia(.12) hue-rotate(165deg) contrast(1.08);
+ transform:scale(.92);transition:opacity 2.4s ease,transform 2.4s ease;
+}
+#memoryMirror img.revealed{opacity:.88;transform:scale(1);animation:memoryAppear 2.4s ease both}
+#memoryMirror .memory-glow{
+ position:absolute;inset:-15%;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse,#70d8ff55 0%,#3b9fff22 48%,transparent 72%);
+ transition:opacity 1.5s ease;
+}
+#memoryMirror.memory-awakened .memory-glow{opacity:1;animation:memoryPulse 3s ease-in-out infinite}
+@keyframes memoryAppear{0%{filter:blur(12px) saturate(.5) hue-rotate(165deg);opacity:0}60%{filter:blur(3px) saturate(.8) hue-rotate(165deg);opacity:.7}100%{filter:blur(0) saturate(.9) hue-rotate(165deg);opacity:.9}}
+@keyframes memoryPulse{0%,100%{transform:scale(.96);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+.photo-frame img{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:8px}
+</style>
+
+<style>
+#memoryMirror img{
+ object-fit:cover !important;
+ object-position:center 8% !important;
+}
+</style>
+
+<style>
+#memoryMirror{
+ position:absolute;left:50%;top:30%;width:36%;height:59%;
+ transform:translateX(-50%);z-index:3;pointer-events:none;
+ display:flex;align-items:stretch;justify-content:center;
+}
+#memoryMirror .mirror-frame{
+ width:100%;height:100%;padding:2.8%;
+ box-sizing:border-box;border-radius:50% / 43%;
+ background:
+  linear-gradient(135deg,#f3d78a 0%,#8d5b24 16%,#d8b35f 28%,#70451f 47%,#e4c476 66%,#75451d 84%,#e7ca7d 100%);
+ border:3px solid #4a2d19;
+ box-shadow:0 0 0 4px #c49a4c,0 0 24px #68cfff44, inset 0 0 12px #321b0b;
+}
+#memoryMirror .mirror-glass{
+ position:relative;width:100%;height:100%;overflow:hidden;
+ border-radius:50% / 43%;
+ background:
+  radial-gradient(ellipse at 48% 38%,#a8cbd5 0%,#557d91 32%,#1c3048 70%,#091525 100%);
+ border:3px solid #d4b56d;box-shadow:inset 0 0 35px #a8eaff77,0 0 18px #69cfff55;
+}
+#memoryMirror .mirror-glass:before{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:linear-gradient(120deg,#ffffff22 0%,transparent 28%,transparent 67%,#8eeaff20 100%);
+}
+#memoryMirror img#memoryPortrait{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:center 8%;opacity:0;filter:saturate(.9) sepia(.05) contrast(1.06);
+ transform:scale(.94);transition:opacity 2.4s ease,transform 2.4s ease;
+}
+#memoryMirror img#memoryPortrait.revealed{
+ opacity:.96;transform:scale(1);animation:memoryAppear 2.4s ease both;
+}
+#memoryMirror .memory-glow{
+ position:absolute;inset:-10%;z-index:3;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse,#70d8ff66 0%,#3b9fff22 48%,transparent 72%);
+ transition:opacity 1.5s ease;
+}
+#memoryMirror.memory-awakened .memory-glow{opacity:1;animation:memoryPulse 3s ease-in-out infinite}
+</style>
+
+<style>
+/* Mirror glass overlay aligned to the actual reflective surface in hall-of-memories.png */
+#memoryMirror{
+ position:absolute !important;
+ left:41.5% !important; top:7.5% !important;
+ width:17.5% !important; height:70.5% !important;
+ transform:none !important;
+ z-index:3 !important; pointer-events:none !important;
+ overflow:hidden !important;
+ border-radius:48% / 45% !important;
+ background:radial-gradient(ellipse at 50% 42%,#18263a 0%,#0a1423 78%,#050b15 100%) !important;
+ box-shadow:inset 0 0 22px #9bdfff44,0 0 18px #64cfff44 !important;
+}
+#memoryMirror img#memoryPortrait{
+ position:absolute !important; inset:0 !important;
+ width:100% !important; height:100% !important;
+ object-fit:contain !important;
+ object-position:center center !important;
+ opacity:0 !important;
+ padding:5% 2% !important;
+ box-sizing:border-box !important;
+ filter:saturate(.88) contrast(1.06) !important;
+ transform:scale(.96) !important;
+ transition:opacity 2.4s ease,transform 2.4s ease !important;
+}
+#memoryMirror img#memoryPortrait.revealed{
+ opacity:.94 !important; transform:scale(1) !important;
+ animation:memoryAppear 2.4s ease both !important;
+}
+#memoryMirror .memory-glow{
+ position:absolute !important; inset:-12% !important;
+ z-index:2 !important; border-radius:50% !important;
+ opacity:0 !important; pointer-events:none !important;
+ background:radial-gradient(ellipse,#70d8ff66 0%,#3b9fff22 50%,transparent 74%) !important;
+ transition:opacity 1.5s ease !important;
+}
+#memoryMirror.memory-awakened .memory-glow{
+ opacity:1 !important; animation:memoryPulse 3s ease-in-out infinite !important;
+}
+</style>
+
+<style>
+#memoryMirror{
+ position:absolute !important;
+ left:41.5% !important; top:7.5% !important;
+ width:17.5% !important; height:70.5% !important;
+ transform:none !important;
+ z-index:3 !important; pointer-events:none !important;
+ overflow:visible !important;
+ border-radius:0 !important;
+ background:transparent !important;
+ box-shadow:none !important;
+}
+#memoryMirror img#memoryPortrait{
+ position:absolute !important; inset:0 !important;
+ display:block !important;
+ width:100% !important; height:100% !important;
+ object-fit:contain !important;
+ object-position:center center !important;
+ opacity:0 !important;
+ padding:0 !important;
+ box-sizing:border-box !important;
+ filter:drop-shadow(0 0 8px #62caff55) !important;
+ transform:scale(.96) !important;
+ transition:opacity 2.4s ease,transform 2.4s ease !important;
+}
+#memoryMirror img#memoryPortrait.revealed{
+ opacity:1 !important; transform:scale(1) !important;
+ animation:memoryAppear 2.4s ease both !important;
+}
+#memoryMirror .memory-glow{
+ position:absolute !important; inset:-8% !important;
+ z-index:2 !important; border-radius:50% !important;
+ opacity:0 !important; pointer-events:none !important;
+ background:radial-gradient(ellipse,#70d8ff55 0%,#3b9fff1c 50%,transparent 74%) !important;
+ transition:opacity 1.5s ease !important;
+}
+#memoryMirror.memory-awakened .memory-glow{
+ opacity:1 !important; animation:memoryPulse 3s ease-in-out infinite !important;
+}
+</style>
