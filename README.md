@@ -274,3 +274,56 @@ This is a static site; no build command or backend server is required.
 - After five failed gestures, the mirror automatically reveals the portrait and unlocks normal progression.
 - Successful manual casting still works immediately and resets the failed-attempt counter.
 - No Match-3 mechanics, five-click shortcut, potion mixing, chest code, or room assets were changed.
+
+
+## Release v0.19.0 — recipe text cleanup
+
+- Removed the parenthetical bottle-colour hints from the recipe shown to the player.
+- Ingredient names and required quantities remain unchanged.
+- Mixing logic and internal ingredient-to-bottle mapping are unchanged.
+
+
+## Release v0.20.0 — portrait layout and revised room progression
+
+- Rebuilt the three room backgrounds for exact 1080 × 2424 portrait format.
+- Replaced the professor's study, potions classroom and memory hall backgrounds with the supplied portrait artwork.
+- Added supplied cutout layers for the professor's book, green recipe book, drawer, potions shelf, potions worktable, recipe book and treasure chest.
+- Room I now requires the player to read the professor's note, find the recipe in the green book, retrieve a key from the unlocked drawer, and use it on the locked desk drawer to obtain the potions-room key.
+- Entry to Room II is offered only after both the recipe and room key have been found.
+- Room III now positions the supplied portrait within the mirror and the supplied chest cutout over the chest in the portrait background.
+- Existing Match-3, potion mixing, Revelio gesture recognition, five-failure Revelio fallback, chest code 0611 and final hiding-place photo are retained.
+
+
+## Asset update v0.20.1
+
+- Replaced the Room I professor's study background with the newly supplied artwork.
+- Replaced the Memory Mirror portrait with the newly supplied couple portrait; the pale outer matte is feathered to transparency so it blends into the mirror.
+- No game logic, puzzle rules, hotspots, or progression were changed.
+
+
+## Asset update v0.20.2
+
+- Replaced the cutout image used by the unlocked-drawer hotspot in Room I with the newly supplied drawer artwork.
+- Removed the white matte and retained transparent, anti-aliased edges.
+- No hotspot coordinates, interaction logic, or progression logic were changed.
+
+
+## Asset update v0.20.3
+
+- Replaced the Memory Mirror portrait with the latest supplied couple photo.
+- Converted the pale feathered outer background to transparency while retaining the photo and soft vignette.
+- No room backgrounds, hotspots, game rules, or progression logic were changed.
+
+
+## Asset and layout update v0.20.4
+
+- Shifted the Memory Mirror portrait slightly down and right.
+- Softened the portrait perimeter with a feathered oval alpha mask.
+- Preserved the underlying portrait reveal animation and quest logic.
+
+
+## Memory Mirror refinement v0.20.5
+
+- Shifted the portrait further right and down (14% horizontal, 18% vertical transform).
+- Expanded the feathered oval alpha transition for a softer, more gradual blend into the mirror.
+- Kept the portrait reveal animation and all puzzle/game logic unchanged.

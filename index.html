@@ -120,63 +120,106 @@ button{font:inherit;color:inherit;cursor:pointer} .shell{max-width:1100px;margin
 (()=>{
 // Налаштування перед публікацією: зміни код; фото схованки додай у assets/hiding-place.jpg
 const CONFIG={unlockCode:'0611',hidingPlacePhoto:'assets/hiding-place.png'};
-const $=id=>document.getElementById(id);let scene=0,inventory=[],selected=null,flags={note:false,key:false,drawerOpened:false,spell:false,cabinetSolved:false,recipeRead:false},bottleSeq=[],mixAmounts={green:0,orange:0,purple:0};
+const $=id=>document.getElementById(id);let scene=0,inventory=[],selected=null,flags={note:false,deskKey:false,roomKey:false,spell:false,cabinetSolved:false,recipeRead:false},bottleSeq=[],mixAmounts={green:0,orange:0,purple:0};
 let memoryPortraitRevealed=false;let revelioFailedAttempts=0;let toastTimer;let ignoreMirrorClick=false;let mirrorClickResetTimer=null;
-const names={key:'Старовинний ключ',spell:'Картка Revelio'};
+const names={key:'Ключ від шухляди',roomKey:'Ключ від кімнати зіллєваріння',spell:'Картка Revelio'};
 function say(t){$('story').textContent=t}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function addItem(id){if(!inventory.includes(id)){inventory.push(id);renderInventory();toast('Отримано: '+names[id])}}
-function has(id){return inventory.includes(id)}
+function has(id){return inventory.includes(id)}function removeItem(id){inventory=inventory.filter(x=>x!==id);if(selected===id)selected=null;renderInventory()}
 function renderInventory(){$('inventoryItems').innerHTML='';inventory.forEach(id=>{let b=document.createElement('button');b.className='item'+(selected===id?' active':'');b.title=names[id];b.setAttribute('aria-label',names[id]);let img=document.createElement('img');img.src='assets/items/'+id+'.svg';img.alt=names[id];b.appendChild(img);b.onclick=()=>{if(id==='spell'){selected='spell';renderInventory();openRevelioInstruction();return}selected=selected===id?null:id;renderInventory();say(selected?'Обрано: '+names[id]+'. Тепер натисни на об’єкт, з яким хочеш використати предмет.':'Предмет відкладено.');};$('inventoryItems').appendChild(b)})}
 function hotspot(label,x,y,fn,sub='',w=18,h=18,cutout=''){let b=document.createElement('button');b.className='hotspot';b.style.left=x+'%';b.style.top=y+'%';b.style.width=w+'%';b.style.height=h+'%';b.setAttribute('aria-label',label);b.title=label+(sub?' — '+sub:'');if(cutout){b.classList.add('has-cutout');let img=document.createElement('img');img.src=cutout;img.alt='';b.appendChild(img)}let tip=document.createElement('span');tip.className='hotspot-label';tip.textContent=label;b.appendChild(tip);b.onclick=fn;$('hotspots').appendChild(b)}
 function showScene(){ $('hotspots').innerHTML='';$('art').className='scene-art';$('scene').classList.remove('photo-scene');$('art').innerHTML='';$('art').style.backgroundImage='';$('art').style.backgroundSize='';$('art').style.backgroundPosition='';$('art').style.backgroundRepeat='';
  if(scene===0){
  $('art').classList.add('image-scene');$('scene').classList.add('photo-scene');
- say('Ти опинилася в кабінеті професора. На робочому столі лежать записи, а на полиці мерехтить дивне зелене світло.');
- // 1/3 — робочий стіл: відкриває сюжетну підказку до зеленої книги.
- hotspot('Робочий стіл',15.104,55.324,()=>{
-   if(!flags.note){flags.note=true;openModal('Записка професора','Серед рукописів ти знаходиш коротку нотатку: «Те, що шукаєш, сховане не в шухляді, а між сторінками книги, що світиться зеленим».');}
-   else say('Ти вже прочитала записку. Вона вказує на зелену книгу на полиці.');
- },'Оглянути записи',29.622,21.181,'assets/hotspots/open-book.png');
- // 2/3 — зелена книга: після підказки дає ключ.
- hotspot('Зелена книга',1.693,31.944,()=>{
-   if(!flags.note){say('На полиці є книга з ледь помітним зеленим сяйвом. Але спершу варто оглянути записи на столі.');return}
-   if(!flags.key){flags.key=true;addItem('key');openModal('Ключ між сторінками','Книга відчиняється на сторінці з намальованою шухлядою. Між сторінками лежить старовинний ключ.');}
-   else say('Книга вже досліджена. На її сторінках більше нічого немає.');
- },'Знайти приховане',8.919,15.625,'assets/hotspots/green-book.png');
- // 3/3 — замкнена шухляда: використовує ключ і завершує локацію.
- hotspot('Замкнена шухляда',22.070,72.222,()=>{
-   if(!has('key')){say('У центральній шухляді письмового столу є замок. Потрібен відповідний ключ.');return}
-   if(selected!=='key'){say('Ключ у тебе є. Обери його в інвентарі, а потім натисни на шухляду.');return}
-   if(!flags.drawerOpened){flags.drawerOpened=true;selected=null;openModal('Записка у шухляді','Шухляда відчиняється. Усередині лежить записка: «Три есенції покажуть шлях. Почни з місяця, продовж зіркою, заверши сонцем».','<button class="control" data-next>До класу зіллєваріння</button>');$('modal').querySelector('[data-next]').onclick=()=>{closeModal();scene=1;showScene()};}
-   else say('У шухляді більше нічого немає. Записку ти вже прочитала.');
- },'Використати ключ',20.964,16.204,'assets/hotspots/locked-drawer.png');
+ $('art').style.backgroundImage="url('assets/professor-study.png')";
+ $('art').style.backgroundSize='100% 100%';
+ $('art').style.backgroundPosition='center';
+ $('art').style.backgroundRepeat='no-repeat';
+ say('Ти опинилася в кабінеті професора. У відкритій книзі є запис про скарб, на полиці — зелена книга, а в кабінеті заховано ключ.');
+ // 1 — The open book on the desk explains the goal and the two required clues.
+ hotspot('Книга на робочому столі',34.87,68,()=>{
+   if(!flags.note){
+     flags.note=true;
+     openModal('Запис професора','«Щоб віднайти скарб, потрібно потрапити до кімнати зіллєваріння та приготувати Зілля відкриття таємниць. Рецепт шукай у зеленій книзі. Ключ від кімнати захований у кабінеті».');
+   }else say('Ти вже прочитала запис: потрібні рецепт із зеленої книги та ключ від кімнати зіллєваріння.');
+ },'Прочитати запис',46.6,8.59,'assets/hotspots/open-book.png');
+
+ // 2 — The green book contains the recipe. It is available after the professor's note.
+ hotspot('Зелена книга',59.76,33.79,()=>{
+   if(!flags.note){say('Спершу прочитай запис у відкритій книзі на робочому столі.');return}
+   if(!flags.recipeRead){
+     flags.recipeRead=true;
+     const next=flags.roomKey
+       ? '<button class="control" data-next>До класу зіллєваріння</button>'
+       : '<button class="control" data-close>Зрозуміло</button>';
+     openModal('Рецепт зілля відкриття таємниць',
+       'Змішай 1 порцію морських водоростей, 3 порції вогняної есенції і 2 порції порошку з пелюсток фіалок.',
+       next);
+     const b=$('modal').querySelector('[data-next]');
+     if(b)b.onclick=()=>{closeModal();scene=1;showScene()};
+   }else say('Рецепт уже знайдено. Тепер потрібен ключ від кімнати зіллєваріння.');
+ },'Знайти рецепт',17.43,6.3,'assets/hotspots/green-book.png');
+
+ // 3 — One drawer hotspot changes state: first the unlocked side drawer, then the locked desk drawer.
+ if(!flags.deskKey){
+   hotspot('Незамкнена шухляда',8.44,55.1,()=>{
+     if(!flags.note){say('Спершу варто прочитати запис у книзі на робочому столі.');return}
+     flags.deskKey=true;
+     addItem('key');
+     showScene();
+     openModal('Знахідка в шухляді','У незамкненій шухляді ти знаходиш старовинний ключ. Схоже, він підходить до замка на шухляді робочого столу.');
+   },'Зазирнути всередину',14.91,4.64,'assets/hotspots/locked-drawer.png');
+ }else if(!flags.roomKey){
+   hotspot('Замкнена шухляда столу',39,83,()=>{
+     if(!has('key')){say('Потрібен ключ із незамкненої шухляди.');return}
+     if(selected!=='key'){say('Обери ключ від шухляди в інвентарі, а потім натисни на замок.');return}
+     removeItem('key');
+     flags.roomKey=true;
+     addItem('roomKey');
+     showScene();
+     if(flags.recipeRead){
+       openModal('Ключ від кімнати знайдено','Шухляда відчинилася. Усередині лежить ключ від кімнати зіллєваріння. Тепер у тебе є і ключ, і рецепт.','<button class="control" data-next>До класу зіллєваріння</button>');
+       $('modal').querySelector('[data-next]').onclick=()=>{closeModal();scene=1;showScene()};
+     }else{
+       openModal('Ключ від кімнати знайдено','Шухляда відчинилася. Усередині лежить ключ від кімнати зіллєваріння. Залишилося знайти рецепт у зеленій книзі.');
+     }
+   },'Відкрити ключем',58,10);
+ }else{
+   hotspot('Шухляда столу',39,83,()=>say('Ти вже знайшла ключ від кімнати зіллєваріння.'),'',58,10);
+ }
  }
 
  if(scene===1){
-   $('art').classList.add('potions-scene');
+   $('art').classList.add('potions-scene');$('scene').classList.add('photo-scene');
+   $('art').style.backgroundImage="url('assets/potions-classroom.png')";
+   $('art').style.backgroundSize='100% 100%';
+   $('art').style.backgroundPosition='center';
+   $('art').style.backgroundRepeat='no-repeat';
    say(flags.cabinetSolved
-     ? 'Інгредієнти знайдено. Прочитай рецепт у книзі та приготуй зілля в казані.'
-     : 'Треба навести лад у шафі, щоб знайти потрібні інгредієнти. Спершу досліди рецепт, а потім розбери шафу.');
-   // 1/3 — шафа з інгредієнтами: запускає обов'язкову Match-3 мінігру.
-   hotspot('Шафа з інгредієнтами',0,0,()=>{
+     ? 'Ти в класі зіллєваріння. Інгредієнти знайдено — перечитай рецепт і приготуй зілля.'
+     : 'Ти потрапила до класу зіллєваріння. Треба навести лад у шафі, щоб знайти потрібні інгредієнти.');
+
+   // Ingredient cabinet: supplied cutout is an independent clickable visual layer.
+   hotspot('Шафа з інгредієнтами',0,17.24,()=>{
      if(flags.cabinetSolved){say('У шафі вже наведено лад. Усі потрібні інгредієнти знайдено.');return}
      openMatch3();
-   },'Навести лад у шафі',37,67);
-   // 2/3 — книга-рецепт: показує точні пропорції.
-   hotspot('Книга з рецептом',60,49,()=>{
-     flags.recipeRead=true;
-     openModal('Рецепт магічного зілля',
-       'Змішай 1 порцію морських водоростей (зелений флакон), 3 порції вогняної есенції (помаранчевий флакон) і 2 порції порошку з пелюсток фіалок (фіолетовий флакон).',
-       '<button class="control" data-close>Зрозуміло</button>');
-   },'Прочитати рецепт',18,19);
-   // 3/3 — казан: доступний після Match-3 та прочитання рецепта.
-   hotspot('Казан для зілля',72,31,()=>{
-     if(!flags.cabinetSolved){say('Спершу треба навести лад у шафі та знайти всі інгредієнти.');return}
-     if(!flags.recipeRead){say('Не поспішай змішувати зілля. Спершу прочитай рецепт у відкритій книзі.');return}
-     openPotionMix();
-   },'Змішати інгредієнти',23,37);
- }
+   },'Навести лад у шафі',29.82,25.88,'assets/hotspots/potion-shelf.png');
 
+   // Recipe book: the recipe was found in room I; it can be reviewed here.
+   hotspot('Книга з рецептом',39.36,67.63,()=>{
+     flags.recipeRead=true;
+     openModal('Рецепт зілля відкриття таємниць',
+       'Змішай 1 порцію морських водоростей, 3 порції вогняної есенції і 2 порції порошку з пелюсток фіалок.',
+       '<button class="control" data-close>Зрозуміло</button>');
+   },'Перечитати рецепт',22.92,8.06,'assets/hotspots/recipe-book.png');
+
+   // Worktable and cauldron: supplied foreground cutout matches the background composition.
+   hotspot('Казан для зілля',21.49,33.74,()=>{
+     if(!flags.cabinetSolved){say('Спершу треба навести лад у шафі та знайти всі інгредієнти.');return}
+     if(!flags.recipeRead){say('Не поспішай змішувати зілля. Спершу прочитай рецепт.');return}
+     openPotionMix();
+   },'Змішати інгредієнти',57.35,38.62,'assets/hotspots/potion-table.png');
+ }
 
 
  if(scene===2){
@@ -191,16 +234,16 @@ function showScene(){ $('hotspots').innerHTML='';$('art').className='scene-art';
    ? 'Ти опинилася в Залі спогадів. На картці зілля зображено рух Revelio. Повтори його пальцем на поверхні Дзеркала.'
    : 'Ти опинилася в Залі спогадів. У центрі стоїть Дзеркало, а праворуч — скриня з кодовим замком.');
  // Mirror hotspot covers the mirror surface. A pointer gesture, not a click, casts Revelio.
- hotspot('Дзеркало спогадів',41.5,7.5,()=>{
+ hotspot('Дзеркало спогадів',11.5,24.5,()=>{
    if(ignoreMirrorClick){ignoreMirrorClick=false;return}
    if(!has('spell')){say('Дзеркало мовчить. Спершу потрібно приготувати зілля та отримати картку Revelio.');return}
    say('Повтори рух, зображений на картці Revelio: почни знизу, веди вгору, зроби петлю праворуч і заверши діагоналлю вниз-праворуч.');
- },'Намалювати рух Revelio',17.5,70.5);
- // Chest is a separate object. The code is requested only after the portrait has appeared.
- hotspot('Скриня з кодовим замком',69,60,()=>{
+ },'Намалювати рух Revelio',41,38.5);
+ // The supplied chest cutout is positioned over the chest in the portrait-format background.
+ hotspot('Скриня з кодовим замком',64.8,53.0,()=>{
    if(!memoryPortraitRevealed){say('На скрині — чотиризначний кодовий замок. Спершу прояви портрет у Дзеркалі.');return}
    openCodeChallenge();
- },'Відкрити кодовий замок',29,34);
+ },'Відкрити кодовий замок',35.1,19.1,'assets/hotspots/treasure-chest.png');
  attachRevelioGesture();
  }
 
@@ -589,7 +632,7 @@ function openPotionMix(){
 
 function openRevelioInstruction(){
  $('modal').className='modal';
- $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><h2>Картка заклинання Revelio</h2><p>Запам’ятай рух на картці. Закрий її та повтори цей жест безпосередньо на поверхні Дзеркала спогадів.</p><div class="revelio-motion-card"><img src="assets/revelio-wand-motion.png" alt="Схема руху Revelio"></div><p class="revelio-motion-caption">Почни з нижньої точки, веди вгору, зроби петлю праворуч і заверши діагональним рухом униз-праворуч.</p><div class="modal-actions"><button class="control" id="returnToBowl">До Чаші спогадів</button></div>';
+ $('modal').innerHTML='<button class="close" aria-label="Закрити">×</button><h2>Картка заклинання Revelio</h2><p>Запам’ятай рух на картці. Закрий її та повтори цей жест безпосередньо на поверхні Дзеркала спогадів.</p><div class="revelio-motion-card"><img src="assets/revelio-wand-motion.png" alt="Схема руху Revelio"></div><p class="revelio-motion-caption">Почни з нижньої точки, веди вгору, зроби петлю праворуч і заверши діагональним рухом униз-праворуч.</p><div class="modal-actions"><button class="control" id="returnToBowl">Закрити картку</button></div>';
  $('modalOverlay').classList.add('show');
  $('modal').querySelector('.close').onclick=closeModal;
  $('returnToBowl').onclick=closeModal;
@@ -756,8 +799,8 @@ function openFinalReveal(){
  const img=new Image();img.alt='Місце схованки';img.onload=()=>{$('photoFrame').innerHTML='';$('photoFrame').appendChild(img)};img.onerror=()=>{};img.src=CONFIG.hidingPlacePhoto;
 }
 
-$('hintBtn').onclick=()=>{let hints=scene===0?(!flags.note?'Почни з робочого столу: серед паперів є записка.':!flags.key?'Записка вказує на книгу із зеленим сяйвом на полиці.':'Обери старовинний ключ в інвентарі та використай його на замкненій шухляді.'):(scene===1?(!flags.cabinetSolved?'Збери щонайменше 150 очок у грі «3 в ряд», щоб знайти інгредієнти.':(!flags.recipeRead?'Прочитай рецепт у відкритій книзі.':'Використай казан і відміряй 1 зелену, 3 помаранчеві та 2 фіолетові порції.')):'Застосуй Revelio до Дзеркала спогадів. Вона підкаже, де шукати чотиризначний код.');say(hints)};
-$('restartBtn').onclick=()=>{if(confirm('Почати пригоду спочатку? Увесь прогрес буде скинуто.')){scene=0;inventory=[];selected=null;flags={note:false,key:false,drawerOpened:false,spell:false,cabinetSolved:false,recipeRead:false};mixAmounts={green:0,orange:0,purple:0};memoryPortraitRevealed=false;matchBusy=false;matchComplete=false;matchSelected=null;clearTimeout(hintTimer);$('modalOverlay').classList.remove('show');$('art').style.backgroundImage='';$('art').style.backgroundSize='';$('art').style.backgroundPosition='';$('art').style.backgroundRepeat='';showScene()}};
+$('hintBtn').onclick=()=>{let hints=scene===0?(!flags.note?'Почни з відкритої книги на робочому столі.':!flags.recipeRead?'Знайди зелену книгу на полиці — у ній рецепт зілля.':!flags.deskKey?'Зазирни в незамкнену шухляду біля столу.':!flags.roomKey?'Обери ключ від шухляди в інвентарі та відкрий замкнену шухляду робочого столу.':'У тебе вже є рецепт і ключ від кімнати зіллєваріння.'):(scene===1?(!flags.cabinetSolved?'Збери щонайменше 150 очок у грі «3 в ряд», щоб знайти інгредієнти.':(!flags.recipeRead?'Перечитай рецепт у книзі.':'Додай інгредієнти згідно з рецептом і перевір казан.')):'Застосуй Revelio до Дзеркала. Після проявлення портрета відкрий скриню кодом.');say(hints)};
+$('restartBtn').onclick=()=>{if(confirm('Почати пригоду спочатку? Увесь прогрес буде скинуто.')){scene=0;inventory=[];selected=null;flags={note:false,deskKey:false,roomKey:false,spell:false,cabinetSolved:false,recipeRead:false};mixAmounts={green:0,orange:0,purple:0};memoryPortraitRevealed=false;revelioFailedAttempts=0;matchBusy=false;matchComplete=false;matchSelected=null;clearTimeout(hintTimer);$('modalOverlay').classList.remove('show');$('art').style.backgroundImage='';$('art').style.backgroundSize='';$('art').style.backgroundPosition='';$('art').style.backgroundRepeat='';showScene()}};
 showScene();
 })();
 </script></body></html>
@@ -1083,5 +1126,64 @@ showScene();
 }
 #memoryMirror.memory-awakened .memory-glow{
  opacity:1 !important; animation:memoryPulse 3s ease-in-out infinite !important;
+}
+</style>
+
+
+<style>
+/* v0.20.0 — portrait-first 1080 × 2424 scene layout */
+html,body{min-height:100%;height:auto}
+.shell{max-width:540px;margin:0 auto;padding:10px 8px 20px}
+.game-frame{width:100%;max-width:500px;margin:0 auto;padding:6px;border-radius:12px}
+.scene{
+  width:100%;max-width:460px;margin:0 auto;
+  height:auto!important;min-height:0!important;
+  aspect-ratio:1080 / 2424;
+  overflow:hidden;border-radius:8px;
+}
+.scene-art,.scene-art.image-scene,.scene-art.potions-scene{
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
+#hotspots{position:absolute;inset:0}
+.hotspot{min-width:0!important;min-height:0!important;padding:0!important}
+.hotspot img{width:100%;height:100%;object-fit:contain!important;object-position:center;display:block}
+.scene.photo-scene .hotspot{background:transparent!important}
+.story{font-size:clamp(16px,4vw,20px);min-height:48px;padding:2px 8px}
+.hud{gap:9px;padding:11px 9px 9px}
+.item{width:54px;height:54px}
+#memoryMirror{
+  position:absolute!important;left:11.5%!important;top:24.5%!important;
+  width:41%!important;height:38.5%!important;transform:none!important;
+  z-index:3!important;pointer-events:none!important;overflow:hidden!important;
+  border-radius:48% / 45%!important;background:transparent!important;
+  box-shadow:none!important;
+}
+#memoryMirror img#memoryPortrait{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  padding:0!important;opacity:0!important;transform:translate(14%,18%) scale(.94);
+  filter:saturate(.94) contrast(1.05)!important;
+}
+#memoryMirror img#memoryPortrait.revealed{
+  opacity:1!important;transform:translate(14%,18%) scale(1);animation:memoryAppear 2.4s ease both;
+}
+#memoryMirror .memory-glow{
+  position:absolute;inset:-12%;z-index:3;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse,#70d8ff66 0%,#3b9fff22 48%,transparent 72%);
+  transition:opacity 1.5s ease;
+}
+#memoryMirror.memory-awakened .memory-glow{opacity:1;animation:memoryPulse 3s ease-in-out infinite}
+@media(max-width:650px){
+  .shell{padding:8px 5px 16px}
+  .game-frame{padding:4px}
+  .scene{height:auto!important;min-height:0!important}
+  .story{font-size:17px}
+  .item{width:50px;height:50px}
+}
+@media(min-width:900px){
+  .shell{padding-top:18px}
+  .scene{max-width:460px}
 }
 </style>
